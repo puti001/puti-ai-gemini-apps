@@ -929,6 +929,17 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Tactile button press feedback */
+    button {
+      transition: transform 0.08s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .btn-ghost.muted {
+      opacity: 0.72;
+    }
+
     @media (max-width: 640px) {
       .kbd-hint { display: none; }
       .filter-panel { padding: 14px; }
@@ -941,6 +952,7 @@
       <div class="hero-top">
         <span class="brand-badge">Puti-AI 教育實戰庫 ｜ 精選 82 項常用通用工具</span>
         <div class="hero-actions">
+          <button type="button" class="btn-ghost" id="btnSoundToggle" aria-pressed="true">🔊 音效：開</button>
           <button type="button" class="btn-ghost" id="btnFavFilter">★ 我的收藏 (<span id="favCount">0</span>)</button>
           <button type="button" class="btn-ghost" id="btnExportMd">⬇ 匯出篩選結果</button>
         </div>
@@ -1170,12 +1182,14 @@
       favOnly: false,
       showAll82: false,
       activePreset: null,
+      soundOn: localStorage.getItem("puti_gemini_sound_v1") !== "0",
       favs: new Set(JSON.parse(localStorage.getItem("puti_gemini_favs_v1") || "[]"))
     };
 
     const el = {
       searchInput: document.getElementById("searchInput"),
       searchForm: document.getElementById("searchForm"),
+      btnSoundToggle: document.getElementById("btnSoundToggle"),
       btnClearSearch: document.getElementById("btnClearSearch"),
       btnToggleHowto: document.getElementById("btnToggleHowto"),
       howtoSteps: document.getElementById("howtoSteps"),
@@ -1219,6 +1233,80 @@
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.toast.classList.remove("show"), 2000);
     }
+
+    // Web Audio API synthesized button & UI sound effects (no external files required)
+    const SFX = (() => {
+      let ctx = null;
+      let lastSemanticAt = 0;
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, dur, type = "sine", vol = 0.06, delay = 0, endFreq = null) {
+        if (!state.soundOn) return;
+        const c = getCtx();
+        if (!c) return;
+        const t = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.01);
+      }
+
+      function play(kind = "tap", force = false) {
+        if (!state.soundOn && !force) return;
+        if (kind !== "tap") lastSemanticAt = performance.now();
+        if (kind === "tap") {
+          if (performance.now() - lastSemanticAt < 60) return;
+          tone(520, 0.042, "triangle", 0.055, 0, 340);
+        } else if (kind === "card") {
+          tone(440, 0.045, "sine", 0.05, 0, 587);
+          tone(659, 0.055, "sine", 0.045, 0.038);
+        } else if (kind === "open") {
+          tone(480, 0.06, "sine", 0.05, 0);
+          tone(680, 0.09, "sine", 0.055, 0.045);
+        } else if (kind === "close") {
+          tone(520, 0.055, "sine", 0.045, 0, 330);
+        } else if (kind === "success") {
+          tone(587.33, 0.065, "sine", 0.06, 0);
+          tone(880, 0.12, "sine", 0.065, 0.055);
+        }
+      }
+
+      return { play };
+    })();
+
+    function syncSoundBtn() {
+      if (!el.btnSoundToggle) return;
+      el.btnSoundToggle.textContent = state.soundOn ? "🔊 音效：開" : "🔇 音效：關";
+      el.btnSoundToggle.setAttribute("aria-pressed", state.soundOn ? "true" : "false");
+      el.btnSoundToggle.classList.toggle("muted", !state.soundOn);
+    }
+
+    document.addEventListener("click", (event) => {
+      const btn = event.target.closest("button");
+      if (!btn || btn.id === "btnSoundToggle") return;
+      if (btn.classList.contains("task-card")) {
+        SFX.play("card");
+      } else {
+        SFX.play("tap");
+      }
+    }, true);
 
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({
@@ -1518,7 +1606,9 @@
         `;
 
         card.querySelector(".fav-btn").onclick = () => {
-          if (state.favs.has(app.id)) state.favs.delete(app.id); else state.favs.add(app.id);
+          const added = !state.favs.has(app.id);
+          if (added) state.favs.add(app.id); else state.favs.delete(app.id);
+          SFX.play(added ? "success" : "close");
           localStorage.setItem("puti_gemini_favs_v1", JSON.stringify([...state.favs]));
           updateUI();
         };
@@ -1536,6 +1626,7 @@
     async function copyText(txt, msg) {
       try {
         await navigator.clipboard.writeText(txt);
+        SFX.play("success");
         showToast(msg || "已複製到剪貼簿！");
       } catch {
         const ta = document.createElement("textarea");
@@ -1544,6 +1635,7 @@
         ta.select();
         document.execCommand("copy");
         ta.remove();
+        SFX.play("success");
         showToast(msg || "已複製到剪貼簿！");
       }
     }
@@ -1647,8 +1739,11 @@
         ? `<span>參考教學影片：</span>` + app.urls.map((u, i) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">影片來源 ${i + 1} ↗</a>`).join("")
         : "";
 
+      SFX.play("open");
       el.dialog.showModal();
     }
+
+    el.dialog.addEventListener("close", () => SFX.play("close"));
 
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       el.dialog.addEventListener("click", (event) => {
@@ -1803,6 +1898,19 @@
       showToast(`已匯出 ${results.length} 項 Markdown 筆記！`);
     };
 
+    el.btnSoundToggle.onclick = () => {
+      state.soundOn = !state.soundOn;
+      localStorage.setItem("puti_gemini_sound_v1", state.soundOn ? "1" : "0");
+      syncSoundBtn();
+      if (state.soundOn) {
+        SFX.play("success", true);
+        showToast("已開啟按鍵互動音效");
+      } else {
+        showToast("已靜音");
+      }
+    };
+
+    syncSoundBtn();
     updateUI();
   </script>
 </body>
