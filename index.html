@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puti-AI | Gemini 國中小教學應用智慧檢索庫</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --indigo: #4f46e5;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+      --font: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: min(1240px, 94vw);
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 52%, #4f46e5 100%);
+      color: #fff;
+      padding: 28px 0 24px;
+      box-shadow: 0 4px 20px rgba(30, 58, 138, 0.18);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.24); }
+    .btn-ghost.active { background: #fff; color: var(--primary-dark); font-weight: 700; }
+
+    .hero h1 {
+      font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    /* Smart Search Bar */
+    .search-shell {
+      background: #fff;
+      border-radius: 16px;
+      padding: 8px 10px 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .search-icon { color: var(--text-light); font-size: 1.1rem; flex-shrink: 0; }
+
+    #searchInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      min-width: 120px;
+      background: transparent;
+    }
+
+    #searchInput::placeholder { color: #94a3b8; }
+
+    .kbd-hint {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-clear-search {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      font-family: inherit;
+      display: none;
+    }
+    .btn-clear-search.visible { display: inline-flex; align-items: center; }
+
+    .btn-search-submit {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+    .btn-search-submit:hover { background: var(--primary-dark); }
+
+    .search-hints {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .preset-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .preset-pill:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+    .preset-pill.active { background: #fef08a; color: #1e293b; border-color: #fef08a; font-weight: 700; }
+
+    /* Main Layout */
+    main { flex: 1; padding: 22px 0 40px; }
+
+    /* Cascading Multi-Dimensional Filter Panel */
+    .filter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .filter-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-reset {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid #fecdd3;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-reset:hover { background: #ffe4e6; }
+
+    .facet-tier {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+    .facet-tier:last-child { margin-bottom: 0; }
+    .facet-tier.collapsed { display: none; }
+    .facet-tier.highlight {
+      border-color: #93c5fd;
+      background: #f0f7ff;
+    }
+
+    .tier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tier-num {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .tier-num.t2 { background: var(--indigo); }
+    .tier-num.t3 { background: var(--emerald); }
+
+    .tier-tip { font-size: 0.78rem; color: var(--text-light); }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .facet-btn {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .facet-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    .facet-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .facet-btn.active-t2 {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    .facet-btn.active-t3 {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+    }
+
+    .facet-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      background: #f1f5f9;
+    }
+
+    .facet-btn.hidden-zero { display: none; }
+
+    .cnt {
+      font-size: 0.74rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.07);
+      color: inherit;
+      font-weight: 600;
+    }
+    .facet-btn.active .cnt,
+    .facet-btn.active-t2 .cnt,
+    .facet-btn.active-t3 .cnt {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .tier-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .sub-group-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .expand-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: underline;
+    }
+
+    /* Status / Breadcrumb bar */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .result-count {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+    .result-count strong { color: var(--primary-dark); font-size: 1.05rem; }
+
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .crumb {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .crumb:hover { background: #dbeafe; }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #93c5fd;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-id-plat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .num-pill {
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .plat-pill {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .fav-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: var(--text-light);
+      flex-shrink: 0;
+    }
+    .fav-btn.saved {
+      background: var(--amber-soft);
+      border-color: #fcd34d;
+      color: var(--amber);
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .card-title mark {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--text-light);
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag-need {
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .tag-fmt {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .card-preview {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 9px 11px;
+      border-radius: 9px;
+      border-left: 3px solid #cbd5e1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-detail {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-detail:hover { background: var(--primary-dark); }
+
+    .btn-copy-quick {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-copy-quick:hover { background: #e2e8f0; color: var(--text); }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Native Modal Dialog */
+    dialog#detailDialog {
+      margin: auto;
+      width: min(860px, 94vw);
+      max-height: 90vh;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.32);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+    }
+
+    dialog#detailDialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog#detailDialog::backdrop {
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dlg-header {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .dlg-close-x {
+      background: #f1f5f9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .dlg-close-x:hover { background: #e2e8f0; color: var(--text); }
+
+    .dlg-body {
+      padding: 18px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .dlg-section h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dlg-list {
+      padding-left: 20px;
+      font-size: 0.92rem;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pitfall-box {
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .pitfall-box h3 { color: #b45309; }
+
+    .prompt-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .prompt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .var-filler {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .var-filler-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .var-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .var-field label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+
+    .var-field input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid #93c5fd;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+
+    .prompt-pre {
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #1e293b;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .dlg-footer {
+      padding: 12px 22px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface-soft);
+    }
+
+    .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+    .source-links a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .source-links a:hover { text-decoration: underline; }
+
+    /* Footer */
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 20px 0;
+      font-size: 0.86rem;
+      text-align: center;
+      line-height: 1.7;
+    }
+    footer a {
+      color: #60a5fa;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 9999;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .kbd-hint { display: none; }
+      .filter-panel { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <span class="brand-badge">Puti-AI 教育實戰庫 ｜ 340 ➔ 82 項精選通用</span>
+        <div class="hero-actions">
+          <button type="button" class="btn-ghost" id="btnFavFilter">★ 我的收藏 (<span id="favCount">0</span>)</button>
+          <button type="button" class="btn-ghost" id="btnExportMd">⬇ 匯出篩選結果 (.md)</button>
+        </div>
+      </div>
+      <h1>Gemini 國中小教學應用智慧檢索庫</h1>
+      <p class="hero-sub">依「軟體平台 ➔ 教學需求 ➔ 適用對象／產出形式」三層智慧聯動篩選，支援口語同義詞搜尋與提示詞即時填空複製。</p>
+
+      <form class="search-shell" id="searchForm" role="search">
+        <label for="searchInput" class="visually-hidden">智慧搜尋教學應用、關鍵字或編號</label>
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="searchInput" type="search" autocomplete="off"
+               placeholder="試試看：簡報、考卷、不糊字、桌遊、作文、防作弊、#129 或 15..." />
+        <span class="kbd-hint" aria-hidden="true">/ 聚焦</span>
+        <button type="button" class="btn-clear-search" id="btnClearSearch">清除</button>
+        <button type="submit" class="btn-search-submit">智慧搜尋</button>
+      </form>
+
+      <div class="search-hints">
+        <span>情境快選：</span>
+        <button type="button" class="preset-pill" data-preset="exam">📝 急著出考卷／評量</button>
+        <button type="button" class="preset-pill" data-preset="visual">🎨 做不糊字圖卡／簡報</button>
+        <button type="button" class="preset-pill" data-preset="game">🎮 做課堂互動遊戲網頁</button>
+        <button type="button" class="preset-pill" data-preset="essay">✍️ 批改作文與寫評語</button>
+        <button type="button" class="preset-pill" data-preset="tutor">🧠 建補救家教／自學</button>
+        <button type="button" class="preset-pill" data-preset="safety">🛡️ 防幻覺與校園資安</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filter-panel" aria-label="多維度聯動篩選">
+      <div class="filter-header">
+        <div class="filter-title">
+          <span>🎛️ 多維度智慧聯動篩選</span>
+          <button type="button" class="expand-link" id="btnToggleAllTiers">展開全部維度</button>
+        </div>
+        <div class="filter-controls">
+          <label class="toggle-label">
+            <input type="checkbox" id="chkHideZero" checked />
+            <span>自動隱藏 0 筆選項</span>
+          </label>
+          <button type="button" class="btn-reset" id="btnResetAll">↺ 清除全部條件</button>
+        </div>
+      </div>
+
+      <!-- Layer 1: Platform -->
+      <div class="facet-tier highlight" id="tier1">
+        <div class="tier-head">
+          <div class="tier-badge"><span class="tier-num">第 1 層</span> 選擇使用的軟體／平台</div>
+          <span class="tier-tip">點選任一平台，自動展開並計算第 2 層適用需求</span>
+        </div>
+        <div class="chip-row" id="tier1Chips"></div>
+      </div>
+
+      <!-- Layer 2: Need -->
+      <div class="facet-tier collapsed" id="tier2">
+        <div class="tier-head">
+          <div class="tier-badge"><span class="tier-num t2">第 2 層</span> 選擇教學需求（可複選／智慧聯動）</div>
+          <span class="tier-tip">只顯示與目前條件相容的教學場景，選取後自動展開第 3 層</span>
+        </div>
+        <div class="chip-row" id="tier2Chips"></div>
+      </div>
+
+      <!-- Layer 3: Audience & Format -->
+      <div class="facet-tier collapsed" id="tier3">
+        <div class="tier-head">
+          <div class="tier-badge"><span class="tier-num t3">第 3 層</span> 細化對象與產出形式</div>
+          <span class="tier-tip">進一步鎖定課堂互動、課後自學或操作形式</span>
+        </div>
+        <div class="tier-split">
+          <div>
+            <div class="sub-group-label">適用對象</div>
+            <div class="chip-row" id="tier3AudChips"></div>
+          </div>
+          <div>
+            <div class="sub-group-label">操作／產出形式</div>
+            <div class="chip-row" id="tier3FmtChips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <div class="result-count" id="resultCount">顯示 <strong>82</strong> / 82 項應用</div>
+      <div class="breadcrumbs" id="breadcrumbs"></div>
+    </div>
+
+    <section class="cards-grid" id="cardsGrid" aria-live="polite"></section>
+    <div class="empty-state" id="emptyState" hidden>
+      <p style="font-size:1.1rem;font-weight:700;margin-bottom:6px;">找不到完全符合條件的應用</p>
+      <p style="font-size:0.9rem;margin-bottom:14px;">建議放寬其中一層篩選條件，或清除搜尋關鍵字試試。</p>
+      <button type="button" class="btn-reset" id="btnEmptyReset">↺ 重設所有條件</button>
+    </div>
+  </main>
+
+  <dialog id="detailDialog" closedby="any" aria-labelledby="dialogTitle">
+    <form method="dialog">
+      <div class="dlg-header">
+        <div>
+          <div class="card-id-plat" id="dlgBadges" style="margin-bottom:6px;"></div>
+          <h2 id="dialogTitle" style="font-size:1.18rem;line-height:1.4;"></h2>
+        </div>
+        <button type="submit" class="dlg-close-x" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="dlg-body" id="dlgBody"></div>
+      <div class="dlg-footer">
+        <div class="source-links" id="dlgSources"></div>
+        <button type="submit" class="btn-detail">關閉視窗</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>
+    <div class="container">
+      <div>屏東縣後庄國小黃朝榮老師作品，免費分享，歡迎擴散推廣，嚴禁商用與任何侵權、不尊重著作權的行為</div>
+      <div>更多 Puti-AI 教學工具：<a href="https://padlet.com/clongwh/puti_ai_tools" target="_blank" rel="noopener">點此前往</a></div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const APPS = [{"id": 1, "title": "五大黃金結構提示詞框架（PARTS：角色、目標、對象、情境、格式）", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.1 提示詞工程與 Skills 快捷技能", "platform": "Gemini 對話與 Skills", "needs": ["備課教案", "提示詞與資安防幻覺"], "audiences": ["教師備課／行政", "學生課堂互動", "親師溝通"], "formats": ["直接複製提示詞"], "orig_nums": [40, 144, 171, 222, 257], "steps": ["國中小教師在日常繁瑣的行政公文、課堂教學與親師溝通之間頻繁切換，常面臨「情境崩塌（Context Collapse）」的認知過載，傳統從零撰寫教案往往耗費數小時。", "掌握 Gemini 提示詞工程的核心架構「PARTS 五大要素框架」：", "P（Persona 角色設定）：賦予 AI 專業教學身分（如：擁有 20 年經驗的國中歷史科兼特教輔導專家）。", "A（Aim 具體目標）：明訂課堂時長與核心任務（如：規劃一節 50 分鐘的素養教案，包含動態活動與備用方案）。", "R（Recipient 授課對象）：精確標註學生的學力特質與特殊需求（如：國二常態編班，包含 2 位注意力不足過動症 ADHD 學童）。", "T（Theme 單元主題）：明確聚焦課堂知識點（如：法國大革命與人權宣言之核心歷史脈絡）。"], "prompts": [{"label": "核心提示詞模板", "text": "「【PARTS 五大要素教案生成 Prompt】：\n- 【Persona 角色】：你是一位擁有 15 年教學經驗的台灣國中社會領域輔導團專家，專精於多元評量與差異化教學。\n- 【Aim 目標】：為國中八年級設計一堂 45 分鐘的歷史科素養導向教案，包含 10 分鐘小組情境討論與 5 分鐘引起動機。\n- 【Recipient 對象】：國中八年級學生，班上有 3 位閱讀理解較弱學童，需具備具象化提示鷹架。\n- 【Theme 主題】：台灣開港通商後的洋行與茶葉樟腦貿易網絡。\n- 【Structure 架構】：請以 Markdown 表格呈現，包含『教學流程、時間分配、教師引導語、學生學習活動、評量指標』。」"}], "pitfalls": ["教師下達 Prompt 時最常遺漏「Recipient（受眾特質）」與「Structure（排版架構）」，導致 AI 產出過於艱深的大學論文風格純文字，增加後續手動排版負擔。", "差異化調降教材難度時，應避免過度刪減關鍵名詞；應要求 AI「保留核心專有名詞，但將長句拆解為短句並增加圖解說明」，以兼顧課綱學習目標。", "避免使用「我想教毛細現象，請給我建議」等過於籠統的一句話提問，缺乏情境與格式約束時，AI 只會給出無法落地的通用科普文章。", "思維模型運算時間稍長，備課時需耐心等待推理完成，切勿急躁中斷對話。"], "urls": ["https://www.youtube.com/watch?v=s4Wb4f3JV7E", "https://www.youtube.com/watch?v=dHknQINzPdg", "https://www.youtube.com/watch?v=yprm-lsANNY", "https://www.youtube.com/watch?v=2uAzhuWkCCo"]}, {"id": 2, "title": "Gemini 快捷指令（Skills）模組化備課與跨校社群模板共享", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.1 提示詞工程與 Skills 快捷技能", "platform": "Gemini 對話與 Skills", "needs": ["備課教案", "提示詞與資安防幻覺"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "免程式做網頁"], "orig_nums": [47, 90, 236, 292], "steps": ["教師在日常備課中，常需反覆執行相同的分析流程（如「拆解課文核心概念三要素、列出生活情境、設計 3 道反思提問」），每次手動輸入提示詞耗時且格式難以統一。", "建立常用指令原型：在 Gemini 側邊欄先進行一次完整的高品質備課提問，確認 AI 輸出的架構與深度符合學科需求。", "儲存為快捷技能（Skill）：點擊提示詞輸入框旁的「閃電圖示」或「儲存為技能」，將此提示詞命名為專屬教學技能（例如「國中小學科概念拆解與提問產生器」）。", "日常備課一鍵呼叫：日後在閱讀任何新教材網頁時，只需在提示框輸入半形斜線「/」，選取該技能，Gemini 即自動套用既定邏輯完成教材分析，實現備課自動化。", "團隊共享與課備迭代：教師可依據不同單元（如閱讀理解、探究實作、跨領域專題）分別建置 3~5 組核心技能，大幅降低備課負擔。", "當先進教師或輔導團設計出優質的自訂 Gems（如作文批改、出題助教、評語生成器）並分享連結給學年同事時，非擁有者預設僅能「檢視與對話」，無法直接修改內部系統指令。"], "prompts": [{"label": "核心提示詞模板", "text": "「【技能設定（Skill）範本：課堂概念拆解與層次提問】：\n請依據當前網頁所載之教學文本，執行以下三階段分析：\n第一階段【概念素描】：提取文本中最重要的 3 個核心知識點，並以國中小學生能理解的生動比喻解釋其意涵。\n第二階段【生活情境】：針對各知識點設計 1 個學童日常生活中常見的真實情境案例。\n第三階段【層次提問】：依據布魯姆（Bloom）認知層次，分別設計『事實回憶題』、『推論理解題』與『開放評鑑題』各 1 題，並附帶參考解答方針。」"}, {"label": "進階／延伸提示詞（原 #90）", "text": "「我剛從教師社群複製了一份[作文批改/出題]自訂 Gem 的系統指令。目前這份指令適用於一般國小高年級，請幫我進行客製化微調：\n1. 將適用學齡調整為『國中七年級』，提升語彙深度與段落邏輯檢驗標準。\n2. 在回饋格式中追加『修辭手法辨析（如譬喻、擬人、排比）』專項檢核。\n3. 產出一份修改後的完整 Gem 系統指令，方便我直接貼入個人 Gems 編輯器中儲存。」"}], "pitfalls": ["呼叫技能時輸入斜線「/」必須維持英文輸入法，中文輸入法狀態下斜線常無法觸發下拉技能清單。", "技能建立時應保持提示詞的「結構泛用性」，避免在技能本體中寫死特定課名或年代，以利跨單元、跨學科重複套用。", "若直接在他人分享的 Gem 視窗中對話，對話紀錄雖然會保留，但無法修改其核心指令邏輯；必須確實點選「建立副本（Make a copy）」轉存至個人庫中，才具備自由編輯權限。", "建立副本後，若原作者後續更新了原始 Gem 的指令，使用者的個人副本並不會自動同步更新；若社群有重大版本升級，需重新建立新副本進行覆蓋。"], "urls": ["https://www.youtube.com/watch?v=mK3DWwTZ-5U", "https://www.youtube.com/watch?v=BL8cD3YcRco", "https://www.youtube.com/watch?v=ETs_sPoAafU", "https://www.youtube.com/watch?v=taOhHqEvqeQ"]}, {"id": 3, "title": "兩階段「防暴衝」共創法、Thinking 資料精粹與跨情境秒切換", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.1 提示詞工程與 Skills 快捷技能", "platform": "Gemini 對話與 Skills", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫"], "orig_nums": [9, 36, 56, 223, 317], "steps": ["運用 5S 原則（最後一個 S 為 Share Feedback），在測試提示詞模板時若發現 AI 習慣要求重新輸入，可將「注意事項」直接補寫進系統提示詞中固定下來。", "在系統提示詞中追加規則：「當教師要求更換情境時，直接在同一個學習內容與學習表現下，產出全新生活情境之題組，無需再次重複詢問」。", "課堂實作：輸入一次公因數公倍數指標，AI 先產出「公園綠化工程」情境；教師僅需輸入「換一個情境」，AI 立即秒轉為「食品包裝工廠」情境，快速完成 A/B 卷或補救教材。", "教師在研發全新主題課程時，常因 AI 一口氣產出數千字既定內容而失去參與構思的彈性，導致成品無法貼合教學真實情境。", "第一階段（防暴衝前置約束）：在上傳教學目標與教案範本後，於提示詞最後嚴格加上約束語：「請先不要直接生成完整教案內容，請先提供 2 套不同教學導向的『課程構想計畫書』與我討論」。", "多元方案比較評估：AI 依指令產出兩套不同路徑的教案草案——方案 A（影音情境與分組探究導向）與方案 B（遊戲化互動與個人覺察導向），供教師評估班級適合度。"], "prompts": [{"label": "核心提示詞模板", "text": "「【注意事項與情境切換規範】\n1. 全程使用繁體中文，語境與名詞完全符合台灣國中小教學慣用語。\n2. 當使用者輸入『換一個情境』或要求另一個情境時，請保持原本的學習內容、學習表現與題數設定，直接產生全新生活實境之題組，切勿再次要求使用者重複輸入指標。」"}, {"label": "進階／延伸提示詞（原 #223）", "text": "「我想要為國中七年級設計一堂『數位素養與自我管理』彈性課程教案：\n【重要防暴衝指令】：\n請先不要直接生成完整的教案內容！請先為我提出 2 套不同教學風格的教學構想方案（方案 A：影音情境討論導向；方案 B：遊戲化闖關與個人察覺導向），每套方案簡述其引起動機、核心發展活動與總結評量。\n待我審閱並與你討論確定方案後，我們再進行具體教案細節的展開。」"}], "pitfalls": ["若未在系統提示詞中設定「保持上下文直接抽換情境」，每換一次情境 AI 就會要求重新貼上指標，大幅降低備課效率。", "AI 偶爾會混入非台灣本土語彙（如質量、傳感器等），必須在系統提示詞中嚴格約束使用「台灣教學術語」。", "若未下達「先不要生成完整內容」的指令，AI 會立即產出長篇大論的完整教案；此時若要大幅修改架構，AI 容易在上下文記憶中產生新舊內容混雜的邏輯錯亂。", "在方案討論階段，教師提出的修改意見越具體越好（例如具體指出「引起動機要換成何種情境」），避免模糊反饋（如「再生動一點」）使 AI 再次偏離方向。"], "urls": ["https://www.youtube.com/watch?v=EovKeplOLu0", "https://www.youtube.com/watch?v=K-uVFhUn5wA", "https://www.youtube.com/watch?v=6gpMx6kJXb0", "https://www.youtube.com/watch?v=Bk9kjfHMylk"]}, {"id": 4, "title": "「AI 員工手冊」系統提示詞架構＋模擬回覆範本（Few-Shot）定型", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.1 提示詞工程與 Skills 快捷技能", "platform": "Gemini 對話與 Skills", "needs": ["備課教案", "行政公文與研究", "提示詞與資安防幻覺"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "掛載教材／知識庫"], "orig_nums": [338], "steps": ["國中小教師每天面臨大量重複性文字任務（如撰寫班級週報、整理跨年級營養午餐禁忌或編寫固定格式學習單），每次重打冗長指令既耗時又難維持輸出格式穩定。", "釐清雙重迷思：撰寫 AI 系統提示詞與快捷技能（Skills）完全採用「自然語言編程」，不需要學 Python；但需注意「個人免費版帳號」輸入之資料可能被用於基礎模型訓練，涉及學童隱私或校務機密應改用受保護的教育／企業版帳號。", "撰寫「AI 員工手冊」系統提示詞模板：在指令開頭或快捷技能設定中明確規範：角色定位、核心任務、語氣風格、限制條件（例如禁忌項目與字數邊界）。", "任務專注避坑原則：純文字處理時無需同時啟用過多外部生圖或搜尋工具，讓 AI 專注遵循手冊文字邏輯；需要插圖時再於後續對話切換生圖即可。", "附加「模擬回覆範本（Few-Shot）」精準校準：若測試後輸出格式不理想，可將 1 份最滿意的「模擬回覆範本」存成文件檔於對話開頭一併上傳，或在提示詞末附上範例，AI 便能精準模仿該格式輸出。"], "prompts": [{"label": "核心提示詞模板", "text": "「【「AI 員工手冊」系統提示詞標準架構範本】：\n- 【角色定位】：你是一位擁有 15 年經驗的臺灣國小高年級資深導師兼班級經營顧問。\n- 【核心任務】：每當我輸入本週班級發生的零散記事或關鍵字（例如：校外教學提醒、運動會預演、作業缺交狀況），請自動為我編寫一篇可直接張貼於聯絡簿或家長群組的『每週親師週報』。\n- 【輸出格式（員工手冊規範）】：\n 1. 開頭：溫暖親切的本週問候語（30 字以內）。\n 2. 本週學習與活動亮點：條列 3 點具體正面觀察。\n 3. 下週重要提醒事項：以【時間＋事項＋需家長配合處】清楚條列。\n- 【限制條件】：全程使用繁體中文，語氣溫和正向、不指責學生，嚴格控制在 350 字以內；輸出格式務必完全比照我隨對話上傳的模擬回覆範本。」"}], "pitfalls": ["建立快捷技能或提示詞庫時，切勿只寫簡短摘要而忽略「詳細格式規範、限制條件與範例」，完整的約束規則才是穩定輸出品質的關鍵。", "每次修改提示詞模板或更新參考範本後，建議開一個全新的對話視窗重新貼入測試，避免舊對話的上下文記憶干擾新規則。"], "urls": ["https://www.youtube.com/watch?v=0VFIVdG6WDc"]}, {"id": 5, "title": "依 12 年國教空白教案規格一鍵生成教案（含 Word 匯出）", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.2 12年國教通用備課、教案與學習單", "platform": "Gemini 對話與 Skills", "needs": ["備課教案"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [20], "steps": ["將教育部 12 年國教標準「空白教案表格」格式（Markdown 或文字版）上傳至資料庫。", "勾選課本、領綱手冊、前一步產出的「教材分析來源」以及「空白教案格式」。", "輸入節次與時間（國小 40 分鐘、國中 45 分鐘），要求 AI 結合布魯姆認知領域層次，將教學流程完整填入各個標準欄位。", "具有進階權限時，直接指令 AI 輸出為可下載的 Microsoft Word 檔案（教案.docx），完成後直接打開微調排版。"], "prompts": [{"label": "核心提示詞模板", "text": "「請參考來源中的 12 年國教『空白教案格式』，結合先前建立的『教材分析來源』：\n1. 為國小/國中[科目/單元]設計第[一]節課（時間共[40/45]分鐘）的完整公開觀課等級教案。\n2. 內容嚴格填入標準欄位：學習表現、學習內容、核心素養、教學活動步驟（準備/發展/綜合活動，需具體標註分鐘數）、評量方式與備註提醒。\n3. 請直接產出可下載的 Microsoft Word 檔案，檔名命名為『教案.docx』。」"}], "pitfalls": ["若未提供空白教案格式結構，AI 會隨意產出一般條列清單，無法直接作為行政或觀課所需之正式教案。", "各階段活動時間總和必須核對，有時 AI 分配的分鐘數加總會超出 40 或 45 分鐘，需教師檢核修正。"], "urls": ["https://www.youtube.com/watch?v=tgNOcc-lGVc"]}, {"id": 6, "title": "國中小三階層「差異化學習單」（基礎／標準／挑戰版）與補救鷹架", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.2 12年國教通用備課、教案與學習單", "platform": "Gemini 對話與 Skills", "needs": ["備課教案", "學生自學與補救"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫"], "orig_nums": [21, 250, 251, 295], "steps": ["在知識庫中選定教材章節與素養導向命題指引。", "命令 AI 依據學生學習程度分流，一次性規劃三種不同鷹架程度的學習單。", "基礎版提供圖解填空與思考提示語；標準版貼近課本習作核心觀念；挑戰版則融入生活跨領域素養情境題。", "產出後教師可檢視各版本題目並微調，支援班級內異質分組或特教隨班附讀之差異化教學需求。"], "prompts": [{"label": "核心提示詞模板", "text": "「請根據本單元教材內容與素養命題指標，為國小[年級/科目]設計一份三階層『差異化學習單』：\n1. 【基礎鞏固版】：針對學習落後學童，提供更多填空鷹架、字詞提示與步驟引導，題量 3 題。\n2. 【核心標準版】：符合全班多數學生程度，涵蓋單元核心計算與觀念理解，題量 4 題。\n3. 【挑戰延伸版】：針對高成就學童，提供跨生活情境的開放式探究問題，題量 2 題。\n各版本皆需附上教師解答與給分說明。」"}], "pitfalls": ["挑戰版情境題若無約束，AI 容易超綱引入高中程度概念，提示詞需限定「在國中小課綱範疇內深化」。", "基礎版的提示不可直接寫出答案，應為引導式問題（如「想想看先算什麼？」），避免失去自主思考意義。", "初次生成情境題目時，AI 有時會為了追求故事豐富而加入過多複雜的情節字數，反而造成學童新的「語言轉譯負擔」；務必在 Prompt 要求「情境故事簡明扼要，關鍵數據用粗體或方框突顯」。", "數學情境題目的數字設計應符合生活真實常理（例如小學生買零食金額設定在幾十元至幾百元），避免設定出脫離生活現實的荒謬數據。"], "urls": ["https://www.youtube.com/watch?v=tgNOcc-lGVc", "https://www.youtube.com/watch?v=jiCNEGF_Y8U", "https://www.youtube.com/watch?v=Y3EV6xELGr0"]}, {"id": 7, "title": "探究式專題（PBL）跨領域任務設計與 Deep Research 自主研究報告", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.2 12年國教通用備課、教案與學習單", "platform": "Gemini 對話與 Skills", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁"], "orig_nums": [82, 210, 239, 242, 260, 274, 275], "steps": ["國中小教師在指導學生進行科展探究、SDGs 永續議題專題或自主學習計畫時，傳統搜尋引擎搜尋到的資訊往往零散破碎且缺乏嚴謹架構。", "在 Gemini 中啟動「Deep Research（深度研究）」功能，輸入探究主題（例如：探討台灣近年極端降雨對水資源管理與農業經濟的實質影響）。", "研擬研究計畫：Gemini 接收指令後不會盲目作答，而是先在畫面上產出一份結構完整的「多步驟研究規劃（Research Plan）」，明確列出欲檢索的面向、關鍵問題與數據來源。", "教師或學生審核並確認研究計畫後，點擊啟動研究，Gemini 自動在背後遍歷數十個專業資料庫與權威網頁進行交叉比對與多輪迭代分析。", "多模態產出：系統最終輸出一份數千字、附帶完整引用出處的結構化專題報告，並支援右上角一鍵轉化為「雙人對談 Podcast 音訊」或資訊圖卡，讓學生能在通勤或自學時以多感官方式吸收探究成果。", "國小高年級社會領域（如五年級台灣經濟發展、水資源、人口變遷）每週僅三節課，教材容量龐大；學童常在台下講話如一條龍，但上台報告時儀態彆扭、表達破碎，缺乏結構化的自主探究歷程。"], "prompts": [{"label": "核心提示詞模板", "text": "「請使用 Deep Research 深度研究模式為我執行一項國中跨領域專題探究：\n【研究課題】：台灣水資源匱乏現況與農業節水灌溉科技之實務應用分析。\n【流程規範】：\n1. 請先提出一份包含 4 個探究面向的『研究計畫大綱』供我確認。\n2. 確認後全面檢索官方水利署數據與農業研究報告，交叉比對實際效益與推動困難。\n3. 產出具備摘要、現況數據、科技解方、政策建議與完整來源引用的專題研究報告，並支援生成雙人對話 Podcast 音訊。」"}, {"label": "進階／延伸提示詞（原 #274）", "text": "「你是一位精通台灣國小社會領域與教育部自主學習四學架構的資深輔導員。請根據翰林版國小五年級社會課文『台灣水資源與水庫環境』，為我設計一套完整的探究任務單：\n1. 自學任務單：提煉 3 道能引導學生看課本就能找到事實依據的『導引式填空問題』。\n2. 組內共學海報任務：設計 1 道需要四人小組討論並權衡利益的開放式決策題（如水庫淤積與清淤工法的利弊抉擇）。\n3. 口語發表引導鷹架：為上台報告的學童提供一份 60 秒發言結構卡（包含：『我們小組關注的問題是...、我們發現的兩大原因為...、我們提出的具體解決方案是...』）。」"}], "pitfalls": ["Deep Research 執行過程需要較多運算時間（約需 3～5 分鐘），在 AI 制定完研究計畫後，使用者必須在畫面上點選「同意/開始研究」，系統才會正式執行全網深度檢索，切勿提早關閉視窗。", "產出的長篇專題報告中若引用特定統計數據，學生在撰寫正式小論文時，仍應親自點開報告末尾標註的原始來源連結進行二度核對，培養學術求真精神。", "引導國小學童進行小組探究時，若題目過於廣泛抽象（如『如何解決台灣水資源問題』），學童容易無從下手；應限定具體情境與角色（如『如果你是水利署長，面對某水庫淤積應優先採取哪項措施』）。", "學生上台報告前，教師宜規範每組發言時間（如每組 90 秒），並指導聆聽組填寫互評卡上的「優點與一項具體建議」，避免台下學生放空分心。"], "urls": ["https://www.youtube.com/watch?v=BWwqmfDbMrc", "https://www.youtube.com/watch?v=CWkdX3wGeBQ", "https://www.youtube.com/watch?v=L4j6nEkNm8I", "https://www.youtube.com/watch?v=8TGSp2kY4rY"]}, {"id": 8, "title": "課文與歷史人物情境對話劇本設計（跨語文／社會探索腳本）", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.2 12年國教通用備課、教案與學習單", "platform": "Gemini 對話與 Skills", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "免程式做網頁"], "orig_nums": [246, 252, 306], "steps": ["傳統歷史或文學課堂（如三國演義空城計、赤壁之戰）多仰賴教師單向講述，學生常將焦點放在電玩遊戲中的「武力值/智力值」或帥氣外觀，難以同理歷史人物在真實情境下的政治決策與心理博弈。", "人機協同導演思維：教師將自己定位為課堂的「編劇與導演」，而非單純的知識廣播者；運用 Gemini 預先為歷史人物建構嚴謹的「角色人格提示詞」（如兼具深謀遠慮、隱忍謹慎的司馬懿）。", "課堂實體分組提問博弈：將全班分為謀士組、統帥組與史官組，引導學生不要停留在表面數據提問，而是向虛擬角色提出具備「情境決策深度」的探究問題（例如：『面對諸葛亮的空城，你真正顧慮的是城內伏兵，還是曹魏朝廷內部對你的猜忌？』）。", "實時對話投影與思維辨析：將學生與 Gemini 虛擬司馬懿的多輪問答即時投影至教室大屏，引導全班觀察 AI 的回答是否符合正史記載與心理邏輯。", "課堂反思與批判思考：帶領學生探討「虛擬歷史人物的回答與史記/三國志有何出入」，在人機互動中深化歷史探究與思辨素養。"], "prompts": [{"label": "核心提示詞模板", "text": "「【三國歷史人物情境博弈與角色扮演 Prompt】：\n你現在是三國時期魏國的大都督『司馬懿』。請嚴格依據歷史事實、三國志記載與《三國演義》空城計的時空背景，以深謀遠慮、老練沉著且內心極具城府的語氣，與國中八年級歷史課堂的學生對話：\n1. 【角色定錨】：你深知諸葛亮平生謹慎不曾冒險，但你也深知『狡兔死走狗烹』、曹魏宗室始終在提防你的實情。\n2. 【對話互動規則】：\n - 面對學生的提問，不可直接背誦教科書文字，而要以第一人稱（『本督』或『老夫』）透露你當時退兵背後的複雜心理考量與政治權衡。\n - 每次回答不超過 150 字，並在結尾主動向學生反問 1 個軍事或處世難題，逼問學生的決策方案。\n - 語言保持文白夾雜之典雅風格，嚴禁出現現代網路流行語。」"}], "pitfalls": ["學生在自由提問時容易失焦於電玩屬性（如詢問呂布戰力百分比、趙雲帥不帥）；教師必須先提供「問題階梯鷹架」（如：動機、局勢、風險、抉擇），規定學生必須圍繞歷史決策提問。", "AI 在扮演歷史人物時容易受到民間野史或電玩設定污染產生史實幻覺；教師在課後需保留 5~10 分鐘進行「史實查核對照（Fact-Checking）」，回歸教材正史檢視。", "在生成課文提問時，若未限定學童年級（如四年級），AI 容易產出過於哲學化或抽象的大學問答題；提示詞中務必明訂「適用國小中年級學力，提問語氣親切具啟發性」。", "讀寫仿作學習單應保留適當留白與選擇性，避免給予過於完整密集的範文，以防學童直接照抄詞句而喪失個人原創觀察。"], "urls": ["https://www.youtube.com/watch?v=sjr3rdR00bc", "https://www.youtube.com/watch?v=qoqwIzDzgy4", "https://www.youtube.com/watch?v=loNMQDITZQc"]}, {"id": 9, "title": "跨文件雲端講義整理、深層網頁爬梳與掃描 PDF（OCR）避坑提煉", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.2 12年國教通用備課、教案與學習單", "platform": "Gemini 對話與 Skills", "needs": ["備課教案", "互動遊戲網頁"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [283, 284, 308, 309, 310], "steps": ["教師在帶領學生進行專案式學習（PBL）或跨領域統整時，學生累積的大量作業草稿或教師過去撰寫之 Google 文件講義，散落在雲端硬碟各資料夾中，難以整合。", "雲端硬碟跨文件檢索：在 Gemini 對話框點擊「+ 加入檔案」並選擇「Google 雲端硬碟」，透過「近期使用」或檔名直接掛載已建置好的 Google 文件（支援 Docs、Slides、Sheets 與 PDF）。", "獨立主題新對話原則：掛載新教材前，務必點選「新對話」，避免舊對話串的上下文干擾 AI 對當前檔案的理解。", "條列式重點提煉：下達指令要求 AI 嚴格以「5 點條列式」歸納該雲端文件之核心主旨，並將專有名詞轉譯為中學生易於理解的白話定義。", "快速產出課前預習單：將歸納出的 5 大重點作為課堂前導引言，設計成學童載具自主閱讀預習清單。", "國中小社會領域教師在準備在地鄉土文化（如大甲鎮瀾宮、北港朝天宮或地方文史）單元時，常自中央研究院民族學研究所或地方文獻庫下載歷史 PDF 論文或文宣導覽手冊。"], "prompts": [{"label": "核心提示詞模板", "text": "「【雲端硬碟教材 5 點條列式歸納 Prompt】：\n請讀取我剛才掛載的 Google 雲端硬碟檔案《臺灣傳統信仰與國際文化節專題講義》：\n1. 【核心 5 點歸納】：請嚴格依據文件內文，以條列式整理出全文最核心的 5 大教學知識點，每點文字控制在 80 字以內，語言平易近人。\n2. 【專有名詞白話轉譯】：挑出文中學生可能感到陌生的 2 個名詞（如『神轎過火』、『進香香路』），提供適合中學生的生活化解釋。\n3. 【排版要求】：保持清爽簡明，每點均加上清晰的粗體標題。」"}, {"label": "進階／延伸提示詞（原 #308）", "text": "「【文史長篇 PDF 教材結構化萃取 Prompt】：\n你是一位國中小社會領域資深輔導員。請分析我所上傳的這份文史研究 PDF 檔案：\n1. 【精準主題摘要】：請將文獻重點濃縮為約 500 字的精華導讀，範疇嚴格聚焦於『地方建廟沿革、祭祀圈空間分布演變、以及重要民俗儀式（如進香繞境）』三大主軸。\n2. 【教材表格化】：以 Markdown 表格條列 4 個重要歷史年代、重大歷史事件與對當前地方生活之具體影響。\n3. 【教學提問設計】：依據文本內容，為國小六年級或國中學生設計 2 道探究式思考問題（例如：『為什麼早期移民會以媽祖作為跨族群整合的共同信仰？』）。」"}], "pitfalls": ["若在同一個對話串中連續掛載多份不同主題的雲端硬碟文件，Gemini 會將前後文件的記憶混合，導致回答出現張冠李戴；每次切換不同教學單元或分析新文件時，必須養成「開新對話」的好習慣。", "雲端硬碟若共用權限設為「僅限特定人員」且當前登入之 Gemini 帳號未獲授權，AI 將無法讀取該檔案；使用前需確認帳號權限一致。", "上傳個人版帳號時，上傳之資料預設可能進入模型訓練池；涉及學校機密未公開資料或學童隱私文件切勿直接上傳，應使用 Google Workspace for Education 教育版帳號，或僅上傳公開文獻以維護資料安全。", "若 PDF 含有大量雙欄排版或複雜表格，AI 偶爾會跨欄串讀造成時序錯亂；教師在取得年代對照表後，務必與原文核對關鍵年份。"], "urls": ["https://www.youtube.com/watch?v=hWBKTKVz0xA", "https://www.youtube.com/watch?v=Ecm73iM_IUs", "https://www.youtube.com/watch?v=F5ITiQKhYhc"]}, {"id": 10, "title": "「領域出題助教」系統提示詞模板（素養情境題組與 Google 表單格式）", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.3 領域通用命題與評量規準", "platform": "Gemini 對話與 Skills", "needs": ["備課教案", "出題評量", "提示詞與資安防幻覺"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [1, 7], "steps": ["準備領域教材或單元重點文本，作為出題與教學的核心參考資料。", "開啟 Gemini 快捷技能（Skills）或新對話，設定專屬系統提示詞模板，設定「國中小出題助教」角色定位，固定出題難度、課綱指標與題型結構（單選、素養情境題、詳解與迷思概念誘答項）。", "依單元需求讓 Gemini 批次產出試題與詳細解析，並指定以 Markdown 表格輸出。", "將題目複製至 Google 表單，秒級完成線上評量測驗卷製作。", "設定角色定位與核心目的（專門產製符合 12 年國教課綱素養導向之數學題組助理）。", "上傳參考資料：上傳教育部「12年國教數學領域課程手冊」或「課綱總綱」PDF 作為檢索增強依據。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位國小出題專家與教學輔導助教。請根據我提供的教學重點與教材內容，針對國小[年級/科目]設計 5 題單選題與 2 題素養情境題。每題需包含：1. 題幹（貼近學生生活情境） 2. 選項（A/B/C/D，誘答選項需切中常見學生迷思） 3. 正確答案 4. 適合國小學生的淺顯詳解。請以 Markdown 表格輸出以利複製。」"}, {"label": "進階／延伸提示詞（原 #07）", "text": "「你是一位國中小數學素養導向命題專家。請根據我提供的學習內容與學習表現，參考上傳的 12 年國教課綱，為我設計一份生活情境數學題組。\n【任務流程】\n1. 請先詢問我要測驗的『學習內容』、『學習表現』與『指定題數』。\n2. 收到資訊後，產生一份符合真實情境的題組，包含：\n- 題組名稱（如生活工程、生活購物、動植物觀察等）\n- 引人入勝的情境提幹描述\n- 至少 2 道循序漸進的子問題（註明題型、題目描述、對應的學習表現）」"}], "pitfalls": ["免費模型可能因資料雜訊產生幻覺，產出的試題與答案必須由教師人工審核，不可直接當作正式考試卷。", "出題若未明確限制欄位格式，匯出至其他測驗平台容易排版錯亂，建議一律指定表格格式輸出。", "各家生成式 AI 邏輯有差異，若直接將其他平台的長篇 Prompt 套用至對話中，AI 可能因指引過長而忽略第一階段「等待輸入」，必須以簡單結構（5S 原則）分段交代。", "若未上傳官方課綱手冊 PDF，AI 生成的素養題容易流於傳統計算應用題，失去核心素養的精神。"], "urls": ["https://www.youtube.com/watch?v=8HEj42miCpE", "https://www.youtube.com/watch?v=EovKeplOLu0"]}, {"id": 11, "title": "段考「雙向細目表」藍圖建構與布魯姆六大認知層次標準化命題", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.3 領域通用命題與評量規準", "platform": "Gemini 對話與 Skills", "needs": ["出題評量"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "掛載教材／知識庫"], "orig_nums": [120, 243], "steps": ["國小各科教師在命製定期評量（期中考、期末考）時，常憑個人直覺出題，容易導致試卷過度偏重死記硬背的記憶題，缺乏分析與應用層次，甚至面臨教育評鑑時無法提出具體命題效度依據。", "準備評量教材：自三大書商（康軒、南一、翰林）教學資源網下載欲命題單元的課本 PDF 單檔（例如五年級自然「力與運動」或國語科指定單元），避免使用整冊大檔以防記憶體超載。", "第一階段（建構測驗藍圖——雙向細目表）：將課本 PDF 上傳至 Google Gemini，輸入結構化提示詞，強制要求結合布魯姆（Bloom）六大認知層次（記憶、理解、應用、分析、評鑑、創造）或 PIRLS 閱讀理解四層次，橫向列出教材單元重點、縱向列出認知層次與配分比例，秒級生成標準化「命題雙向細目表」。", "第二階段（依據藍圖精準命題）：審核雙向細目表配分無誤後，接續下達命題指令，要求 AI 嚴格依照細目表規劃的題數與認知層次出 10~15 題四選一單選題。", "命題品質嚴格約束：提示詞中明確加入命題禁忌——「選項嚴禁出現『以上皆是』或『以上皆非』」、「題幹不得使用否定雙重否定句」、「誘答項必須切合小學生常見迷思觀念」，一鍵生成具備題目題幹、四個選項、標準答案、詳細解析與對應認知層次標註的高品質考卷。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位精通 108 課綱與教育測驗評量理論的國小命題專家。請根據我上傳的國小五年級自然科『力與運動』單元課本 PDF，為本次定期評量設計一份標準命題規劃：\n【第一階段：建構雙向細目表】：\n1. 請橫向劃分單元核心主題（如力的現象、接觸力與非接觸力、摩擦力應用）。\n2. 縱向結合布魯姆認知層次（記憶 20%、理解 30%、應用 30%、分析評鑑 20%）。\n3. 產出一份總分 100 分、預計出 20 題單選題的『測驗雙向細目配分矩陣表』。\n\n【第二階段：依據藍圖命題】：\n請依據上方雙向細目表，命製 5 題單選題示範：\n- 每題需標註所屬核心概念與認知層次。\n- 選項嚴禁使用『以上皆是/以上皆非』。\n- 誘答選項需切中小學生常見錯誤直覺，並附完整解析。」"}], "pitfalls": ["上傳課本 PDF 時，若直接上傳上百頁的整學期大檔，AI 容易在長篇文字中稀釋重點；建議利用 PDF 分割工具僅擷取單次考試涵蓋的章節頁面（約 15~25 頁）上傳，命題精準度顯著提升。", "AI 生成的「分析與應用」題型有時題幹敘述過長，教師在收錄至試卷前需核對文字量是否符合該年級學童的閱讀速度，避免考題變成單純的語文閱讀測驗。", "教科書或教師手冊 PDF 檔案若整本上傳容易超過 100MB 系統上限導致上傳失敗；建議使用 PDF 分割工具僅擷取欲測驗的「單一單元（約 20-30 頁）」進行上傳。", "生成式 AI 偶爾仍可能出現答案誤植或題意不周之幻覺，產出的試題與答案教師務必保留最終專業審查權，切勿未經校對直接印製為月考試卷。"], "urls": ["https://www.youtube.com/watch?v=YPwZFcUcivI", "https://www.youtube.com/watch?v=txoYj2SmI6k"]}, {"id": 12, "title": "「時事新聞＋歷屆真卷」跨模組素養命題與整冊 PDF 指定課次出題", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.3 領域通用命題與評量規準", "platform": "Gemini 對話與 Skills", "needs": ["出題評量"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "掛載教材／知識庫"], "orig_nums": [34, 52, 207], "steps": ["在知識庫端預先上傳近 2～3 年國中會考或歷屆大型測驗真題考卷，建立評量規範、題型結構與多選題/長答題範例基準。", "在 Gemini 中貼上一篇最新的時事新聞報導（如物價變動、綠能環保、科技新進展）。", "啟用 Thinking 思考模型，指令 AI 結合上傳的真題風格與新聞內容，先總結適合出題的學科核心指標（如供需法則、能量轉換）。", "命令 AI 仿照真題出題格式，快速生成選擇題、短答題與結構化長答素養題，並附帶評分參考與答題盲點分析。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位升學考試命題委員。請參考來源庫中的歷屆真卷風格，並結合我貼上的這篇最新時事新聞：\n1. 分析該時事新聞可對應至國中[學科]課程中的哪些核心課題。\n2. 仿照真題命題深度與題型風格，為我設計：2 題素養情境選擇題、1 題短答分析題、1 題結構化長題。\n3. 每題皆需提供完整評分參考規準（Rubrics）、滿分解答與學生常見作答盲點。」"}], "pitfalls": ["若未事先餵入歷屆真卷，AI 產出的選擇題常只有單純 ABC 記憶題，無法呈現會考或大考常見的多敘述複合選項（如「僅(A)(C)正確」）或圖表對照題。", "時事新聞取材應避開具強烈爭議性或未證實之未成年相關報導，選擇具備科學或社會探究價值之客觀事件。", "若教科書 PDF 為純掃描圖檔且解析度過低，AI 檢索目錄與定位課次時可能產生偏移，建議上傳具備文字層的數位版 PDF。", "提示詞必須明確寫出課次編號與「課名關鍵字」，雙重錨定能完全防止 AI 抓到相鄰課次的內容。"], "urls": ["https://www.youtube.com/watch?v=6gpMx6kJXb0", "https://www.youtube.com/watch?v=-r_Cq9zMgoM", "https://www.youtube.com/watch?v=rNtw1RnCf48"]}, {"id": 13, "title": "考題深度解讀器（五維度解析）與評分規準（Rubrics）多重解題策略", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.3 領域通用命題與評量規準", "platform": "Gemini 對話與 Skills", "needs": ["出題評量"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫"], "orig_nums": [8, 339], "steps": ["國中小學生刷歷屆考古題或段考複習卷時，只對「ABC 選擇題標準答案」無法真正釐清觀念陷阱；教師亦需耗費大量時間為各題撰寫白話詳解。", "建置「考題解讀器」提示詞模板／快捷技能：在 AI 中設定該助理專責「剖析測驗題目」，並規定每次面對大份量考卷 PDF 時採用「分批解題策略」（例如先指令解答第 1~5 題，再接續第 6~10 題），避免模型一次處理數十題而縮水省略細節。", "五維度結構化詳解輸出：要求 AI 對每一題依序拆解：（1）完整題幹與選項、（2）正確答案、（3）核心觀念、（4）正確原因與「常見誘答陷阱分析」、以及（5）「生活化教學比喻」與「相關考點延伸」。", "雙軌串接 NotebookLM 工作室（Studio）：將同一份考古題 PDF 同步匯入 NotebookLM，開啟工作室的「學習卡（Flashcards）」與「測驗（Quiz）」功能進行遊戲化自測與即時判題，打造「AI 深度講解＋NotebookLM 刷題檢核」雙軌備考系統。", "主從關係把關：提醒師生 AI 僅能視為「初稿撰寫者或初級助理」，並非最終核准者，所有難題詳解仍須對照課本或由教師最後審定。", "在系統提示詞模板中，明確規範每道試題除了題目外，必須包含「積分規準表」。"], "prompts": [{"label": "核心提示詞模板", "text": "「【考題解讀器系統提示詞（Instructions）模板】：\n你是一位極擅長將艱澀考題化繁為簡的國中小學科金牌補教名師。每當使用者上傳考卷 PDF 並指定題號範圍（例如：請幫我解答第 1 題到第 5 題）時，請針對每一題嚴格依照以下【五維度解析架構】逐題輸出：\n1. 【題目與選項還原】：完整列出原題文字與選項，先讓學生思考。\n2. 【標準答案與核心觀念】：明確指出正確選項，並用 1 句話點破本題測試的課綱核心知識點。\n3. 【深入解析與陷阱拆解】：說明正確選項為何成立，並逐一剖析其餘錯誤選項是故意設計了什麼『常見考題陷阱』。\n4. 【生活化教學比喻】：用 1 個國中小學生秒懂的生活日常比喻，解釋背後的抽象原理。\n5. 【考點延伸提醒】：預告這個觀念在段考或會考時，常會換成哪一種變形考法。」"}, {"label": "進階／延伸提示詞（原 #08）", "text": "「請在每個子題下方提供精確的『評分規準（Rubrics）』：\n1. 滿分標準：提供完整詳細的解題步驟，若本題存在多重解題策略（如算術法與幾何圖解），請全部獨立列出。\n2. 部分給分標準：具體列出學生常見的迷思作答或錯誤算式範例，並明確標註各獲得幾分。\n3. 零分標準：完全未掌握概念或空白之描述。」"}], "pitfalls": ["若一次要求 AI 解析整份 40~50 題的試卷，模型會受限於單次輸出長度上限而自動簡化後段題目的解析；務必分批（每次 5 題）進行深度解析。", "面對圖表題或幾何圖形題時，若考卷 PDF 掃描解析度過低，AI 容易誤讀圖形標記；建議同時將關鍵題目清晰截圖輔助提問，並由教師最終覆核答案正確性。", "AI 有時在部分給分的分數總和上會出現數字邏輯矛盾（如總分 4 分卻算出滿分 6 分），教師備課時必須仔細審視給分級距。", "若未明確要求提供「學生錯誤作答範例」，AI 只會給抽象文字描述，無法直接用於指導學生。"], "urls": ["https://www.youtube.com/watch?v=0VFIVdG6WDc", "https://www.youtube.com/watch?v=EovKeplOLu0"]}, {"id": 14, "title": "板書／教材截圖與簡報雙軌即時出題及課堂 IRS 同儕互評", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.3 領域通用命題與評量規準", "platform": "Gemini 對話與 Skills", "needs": ["出題評量", "簡報與視覺圖表"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [53, 285, 286], "steps": ["課堂講授進行到段落時，教師使用教學觸控大螢幕或平板對當前的「電子教材畫面」或「手寫黑板板書」進行單鍵螢幕截圖。", "立即將截圖貼入已設定好出題提示詞的 Gemini 對話中，勾選「僅限根據截圖內容出題」或「允許相關概念延伸」，並選擇題目組別。", "AI 於 30 秒內自動辨識圖像並產出結構化隨堂試題，點擊產出表格下方的「匯出至試算表（Export to Sheets）」，自動建立 Google 試算表並下載為 Excel。", "將該試題表直接匯入課堂智慧互動系統（如 HiTeach、Google 表單或 Classroom），派發至全班學生平板作答；學生交卷後，系統秒級批改並在學生平板即時呈現「個人得分、錯題解析與盲點說明」，全程僅需 2 分鐘。"], "prompts": [{"label": "核心提示詞模板", "text": "「請分析我剛才螢幕截圖的課堂教學畫面/板書照片：\n1. 依據截圖中的核心知識點，為國小[中年級/高年級]學生即時出 3 題四選一隨堂檢核選擇題。\n2. 請以標準試算表表格格式輸出：題號 \\| 題目敘述 \\| 選項1 \\| 選項2 \\| 選項3 \\| 選項4 \\| 正確答案代號 \\| 詳解解析。\n3. 確保解析內容淺顯易懂，讓學生在平板作答交卷後能立即看懂錯誤原因。」"}], "pitfalls": ["產出試題後匯出為試算表前，教師應花 10 秒快速掃描標準答案是否有誤，確保正式測驗評分公平性。", "匯入智慧互動系統時，欄位名稱需與教學平台（如 HiTeach 題庫範本）嚴格對齊，避免格式不符導致題目匯入失敗。", "利用螢幕截圖快速出題時，教師截圖範圍切記不要包含解答與解析部分；若不慎將正解紅字截入畫面，學童將無法進行真實的獨立思考作答。", "下載出版商生成的 PPT 匯入大屏時，若字型跑版或文字溢出，可在大屏白板設定中勾選「物件鎖定與最適比例縮放」，保持題面整潔。"], "urls": ["https://www.youtube.com/watch?v=-r_Cq9zMgoM", "https://www.youtube.com/watch?v=_W8RcuPXXbA"]}, {"id": 15, "title": "國小／國中手寫作文拍照批改模板（多維度評分、佳句萃取與錯字清單）", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.4 寫作批改、學生評語與教師行政", "platform": "Gemini 對話與 Skills", "needs": ["備課教案"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [88, 129, 190, 233, 296], "steps": ["建立或使用專屬提示詞模板／快捷技能「國小作文批改小老師」，在指令中設定角色定位為具備同理心、善於引導寫作的國中小語文輔導名師。", "設定三層次評分指標權重：內容與主題（50%）、結構與組織（25%）、修辭與遣詞（25%），總分 100 分。", "教師直接用手機拍攝學生手寫作文照片（直式稿紙或橫式作業簿皆可，即使字跡潦草 AI 亦能精準辨識），點擊對話框加號上傳照片。", "Gemini 秒級完成多模態辨識與全篇批閱，依序輸出：① 總分與三大維度分項得分；② 整體總評（先肯定孩子的亮點，再給予具體修訂建議）；③「最精采的三個佳句摘錄」；④「易混淆錯別字清單」獨立條列。", "教師將評語一鍵複製貼入班級評量紀錄，或列印回饋單發還學生，大幅將批改作文時間由 15 分鐘縮短至 30 秒。", "傳統國小作文批改耗時繁瑣，且教師給予的評語常淪為八股制式短語，難以激發中低成就學生的寫作動機與自信。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位資深國小作文評審與語文輔導專家。請詳細批改我上傳的這份學生手寫作文照片：\n【評分規準與權重】：\n1. 內容與主題思想 (50%)：切題度、觀察細膩度與情感真實性。\n2. 結構與段落組織 (25%)：起承轉合、段落過渡自然度。\n3. 修辭與遣詞造句 (25%)：成語運用、修辭法與句型變化。\n【輸出格式要求】：\n- 總分（滿分100）與三維度分項成績。\n- 溫暖具同理心的評語（先肯定亮點，再給予 2 點具體修改建議）。\n- 全文最精彩的 3 個佳句摘錄。\n- 錯別字與標點符號訂正清單（標明原字 ➔ 正確字）。」"}, {"label": "進階／延伸提示詞（原 #296）", "text": "「【國小作文多模態角色扮演批閱 Prompt】：\n你現在是知名動漫角色《烏龍派出所》的『兩津勘吉』警長，請以兩津勘吉熱情、幽默、講義氣且充滿元氣的口氣，批閱我所上傳的這篇國小學童手寫作文：\n1. 【開場打招呼】：用兩津勘吉經典的口吻（如『哈哈！我是葛飾區龜有公園前派出所的兩津巡查長！』）向小作者問好。\n2. 【文章亮點讚美】：找出這篇作文寫得最棒、最生動的 2 個地方，用誇張有趣的語氣大力稱讚！\n3. 【生活化修改建議】：指出 1 個可以寫得更精彩的細節，並分享『如果是阿兩我會怎麼寫』的點子。\n4. 【元氣鼓勵結語】：用兩津的招牌熱血金句，鼓勵小朋友繼續加油寫出好故事！」"}], "pitfalls": ["拍照若遇反光或陰影強烈，鉛筆字跡可能造成 OCR 辨識偏差；拍攝時應盡量垂直俯拍並確保稿紙平整、光線充足。", "若學生作文頁數較多（如 2～3 頁），應依頁碼順序合併為同一批次上傳，並在提示詞中註明「請依頁碼順序合併為單一篇文章評閱」，避免 AI 分開批改造成結構分數失準。", "大語言模型在處理手寫中文時，對繁體字「錯別字」的偵測辨識率偏低，容易出現『評語寫得天花亂墜，但課文錯別字完全沒挑出來』的情況；教師切勿將錯別字檢查全盤外包給 AI，務必由人工過目把關。", "拍攝學童手寫稿時需注意光線均勻且平整拍攝，若學童字跡過於潦草或邊界陰影過重，AI 會產生字意誤讀幻覺；教師應引導學童維持基礎書寫工整度。"], "urls": ["https://www.youtube.com/watch?v=VDeKl06t5jQ", "https://www.youtube.com/watch?v=x1Dq0r-WmJY", "https://www.youtube.com/watch?v=BL8cD3YcRco", "https://www.youtube.com/watch?v=VBgjEUf9flQ"]}, {"id": 16, "title": "國中小寫作鷹架與作業審閱（看圖作文自評、延遲互評與煉字思辨）", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.4 寫作批改、學生評語與教師行政", "platform": "Gemini 對話與 Skills", "needs": ["學生自學與補救"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "掛載教材／知識庫"], "orig_nums": [188, 204, 256, 267, 288], "steps": ["國中小語文領域教學在進行閱讀理解策略時，傳統課堂常停留於字詞死記或直接告知段落大意，缺乏啟發學童獨立思辨與推論的過程。", "新北市教育局張明文局長示範：開啟 Gemini 新對話或快捷技能（Skills），建立「全球第一閱讀理解小幫手」提示詞工作流。", "設定專屬人設與 Prompt：明確定義為「語文閱讀理解教材專家」，要求每次回應皆進行層次化教學（字詞釋義 ➔ 歷史背景 ➔ 意境美學 ➔ 提問引導深層推論 ➔ 段落大意歸納）。", "掛載教材資料庫（RAG 技術）：在對話或知識庫中上傳當前學期的國文課本 PDF、古典詩詞賞析講義或閱讀補充材料（支援最多 10 個檔案、每檔上限 100MB）。", "課堂實踐：當學童輸入課文語句（例如古詩「白日依山盡」），AI 不僅回答下一句，更能依據人設展開生動的意境解說與提問：「你覺得詩人站在什麼樣的高處看夕陽？這帶給你怎樣開闊的感受？」，有效鍛鍊學生的閱讀素養與表達能力。", "國中九年級學生在準備國中教育會考寫作測驗（特別是看圖寫作題型，如『倉鼠看人生』）時，常面臨僅能表面描述圖片物件（看見倉鼠與籠子），無法將抽象圖意象徵轉化為生活具體經驗的困境。"], "prompts": [{"label": "核心提示詞模板", "text": "「【角色設定】：你是一位專精於台灣國中小國語文領域的『閱讀理解與思維引導名師』。\n【核心任務規範】：\n1. 當學生輸入課文段落或詩詞句子時，嚴禁只給予單一答案或直接拋出結論。\n2. 你的引導需包含四個層次：\n ①【語境字詞解析】：用淺顯生活化比喻解釋關鍵詞義。\n ②【意境與情境描摹】：引導學生想像作者當下的視覺畫面與情感脈絡。\n ③【啟發性推論提問】：提出 1 道開放式提問，引導學生思考文章背後的深層意涵。\n ④【段落大意提煉】：教導學生用 1 句話歸納該段落的核心主旨。\n3. 全程使用繁體中文，語氣溫暖親切且富教育啟發性。」"}, {"label": "進階／延伸提示詞（原 #256）", "text": "「你是一位精通台灣國中教育會考國文寫作測驗的資深閱卷委員。請依據會考寫作六級分評分規準，對以下這篇看圖寫作草稿進行深度診斷：\n【題目】：倉鼠看人生（對比走出籠子探索未知與留在籠內享受安逸）\n【學生作文草稿】：[貼入學生作文內容]\n【診斷要求】：\n1. 依據『立意取材（深層立意）』、『結構組織（段落過渡）』、『遣詞造句（修辭靈活性）』給予預估級分（1~6級分）與分項評析。\n2. 明確列出本篇的 3 個具體修辭優點與 3 個最迫切的修訂方向。\n3. 選出文中 2 處描寫過於平淡的段落，示範如何改寫為富含感官摹寫與象徵意象的高分句型。」"}], "pitfalls": ["若未在對話中上傳具體的版本課本（如康軒、南一或翰林教材）作為參考文件，AI 可能會依據通用網路資料進行賞析，其用字與解析深度容易超出國中小學生的課綱認知範圍。", "提示詞中若未強制要求「以提問引導學生思維思考」，AI 容易一口氣給出標準答案，使學生失去自行推論鍛鍊語文素養的機會。", "學生在獲得 AI 潤色改寫的華麗文句後，容易產生依賴而直接背誦套用；教師應強調 AI 僅是提供修辭形式的參考，學生必須親自在筆記本中以自己的真實情感改寫，避免會考時被判定為缺乏個人真情實感的套版文章。", "使用 Gemini 評量作文時，若未提供明確的「會考六級分規準」，AI 容易給予過度寬鬆或過度嚴苛的大學論文標準；提示詞中務必明訂「依據台灣國中教育會考 1~6 級分評分標準評估」。"], "urls": ["https://www.youtube.com/watch?v=GA6xroGHTiw", "https://www.youtube.com/watch?v=vl7YKP7pBaU", "https://www.youtube.com/watch?v=j2WESUomH3c", "https://www.youtube.com/watch?v=_RDOQZ4QYF0"]}, {"id": 17, "title": "期末學生評語批次生成器（座號＋行為代碼排序匯出）", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.4 寫作批改、學生評語與教師行政", "platform": "Gemini 對話與 Skills", "needs": ["班級經營與親師"], "audiences": ["教師備課／行政", "學生課堂互動", "親師溝通"], "formats": ["直接複製提示詞", "一鍵匯出表單／簡報／Word"], "orig_nums": [89, 130, 191, 232], "steps": ["建立專屬專屬提示詞模板／快捷技能「國小期末評語生成器」，在系統設定中預建「50 條常見學生在校行為代碼庫」：代碼 1～35 條為常規優勢（如擔任班長、熱心助人、發言踴躍、作業工整等）；代碼 36～50 條為待改進建議（如計算粗心、上課分心、人際互動需引導等）。", "設定評語語氣規範：遵循「漢堡包正向心理法則」（先肯定優勢 ➔ 溫和點出成長點 ➔ 親師攜手期許未來），字數嚴格控制在 80～120 字之間，完全符合校務行政系統成績單欄位字數限制。", "日常操作：教師僅需在對話框輸入極簡代碼，例如「5 號 1 12 38」（代表 5 號學生對應擔任幹部、發言踴躍、但偶有粗心）。", "Gemini 瞬間轉化為一段行文優雅、真誠感人且兼具個別化特色的期末成績單評語。", "期末時教師只需按座號輸入數字代碼，全班 30 位學生的個人化評語在 5 分鐘內全部完成。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位熟稔正向教育的資深班導師。請根據我輸入的『學生座號與行為代碼』，為成績單生成正式期末評語：\n【行為代碼庫參考】：\n1=擔任幹部盡責, 2=熱心服務班級, 12=課堂發言踴躍思考敏捷, 15=作業工整認真... 38=審題偶顯急躁粗心, 42=專注力易受外在干擾...\n【寫作結構】：\n1. 先以具體事例肯定學生的常規與學習亮點（對應前段代碼）。\n2. 以溫和包容的語氣指出後續進步的空間與建議（對應後段代碼）。\n3. 給予真誠的鼓勵與親師共勉。\n4. 字數嚴格限制在 80～100 字，文風親切典雅，便於直接貼入成績單系統。」"}], "pitfalls": ["學校校務行政系統（如台南、高雄或新北親師生平台）的評語欄位通常有嚴格字元上限（如超過 100 字會被系統截斷）；提示詞中必須強制鎖定字數範圍。", "輸入代碼時若漏打空格或格式錯亂，AI 可能誤認代碼組合；輸入時建議遵循「座號 + 空格 + 代碼清單」之固定格式。", "評語代碼若未包含客觀事實（如具體擔任的幹部或獲獎紀錄），AI 生成的評語容易彼此雷同；建議在代碼後方隨手加上 1 個學生獨特的生活亮點，產出的評語才會獨一無二。", "各縣市校務行政系統對評語字數常有嚴格上限（如 80 字或 100 字），在設定 AI 時務必明確設定「字數不可超過限制」，避免匯入行政系統時文字遭到截斷。"], "urls": ["https://www.youtube.com/watch?v=VDeKl06t5jQ", "https://www.youtube.com/watch?v=BL8cD3YcRco", "https://www.youtube.com/watch?v=VBgjEUf9flQ", "https://www.youtube.com/watch?v=irGkgairFh0"]}, {"id": 18, "title": "校園行政公文、新聞稿、活動申請書與長篇公文 10 秒核心萃取", "cat": "一、Gemini 對話引擎與提示詞／Skills 備課", "sub": "1.4 寫作批改、學生評語與教師行政", "platform": "Gemini 對話與 Skills", "needs": ["行政公文與研究"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "掛載教材／知識庫"], "orig_nums": [35, 145, 205, 302, 303, 304], "steps": ["學校處室行政教師、行政主管或專案承辦人在撰寫校園成果新聞稿、活動實施計畫或正式公文簽呈時，常需反覆翻找過往範本以符合機關公文規範。", "開啟 Gemini 建立行政專用 AI，命名為「校園行政公文與新聞稿專屬秘書」。", "建立專屬知識庫：將學校或教育局過去兩年核定過的 20～50 篇優質新聞稿範例、校內計畫書與標準簽呈格式 PDF（支援高達 100MB 單檔上傳）打包上傳至 AI 的參考文件中。", "當學校舉辦校慶運動會、科學展覽或親職教育講座後，教師只需在對話框輸入簡要的活動人事時地物與亮點摘要（例如：時間、地點、校長致詞金句、學生獲獎作品）。", "AI 自動比對知識庫中的標準新聞稿格式與官方行文風格，秒級產出符合教育主管機關規格的完整新聞稿（含引人入勝的標題、導言、活動內文與結語），大幅達到行政減量成效。", "學校行政教師或領域召集人在每學期初，常收到上級教育局處動輒數十頁的長篇專案推動計畫公文（例如閱讀推動計畫、雙語教育實施要點、生生用平板成果申報指引）。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位熟稔台灣教育行政與校園新聞發布的『資深教育新聞秘書』。請根據我提供的活動簡要資訊，並嚴格參考我上傳的歷年優秀新聞稿風格進行撰寫：\n【活動輸入資訊】：[輸入活動名稱、日期、地點、主要參與嘉賓、核心亮點與學生心得]\n【新聞稿撰寫規範】：\n1. 擬定 3 組具傳播力且富教育正面意義的新聞標題（主標+副標）。\n2. 內文採新聞倒金字塔結構：第一段導言概述核心亮點，後續段落生動敘述活動情境與校長/師生迴響，文末標註具體教育效益。\n3. 用詞專業端莊、情感真摯，完全符合教育局及各大報社校園教育版發稿標準。」"}, {"label": "進階／延伸提示詞（原 #145）", "text": "「你是一位資深學校教務主任與行政分析專家。以下是教育主管機關發布的這份長篇專案推動計畫公文（內文如下）：\n請在 10 秒內幫我精煉萃取出一份提供給全校教師與校務會議簡報使用的『結構化公文重點週報』：\n1. 【課綱連結】：本計畫與 108 課綱核心素養及學生學習成效的對應重點。\n2. 【關鍵期程】：學校必須注意的各階段申報、執行與結案時間節點。\n3. 【具體活動要求】：學校端依規必須辦理的課堂與校園活動清單。\n4. 【推動困境預警】：預判基層教師在落實時最容易反彈或卡關的 2 個行政盲點。\n5. 【執行建議】：條列 3 點給學年主任與科任教師的輕量化落地推動策略。」"}], "pitfalls": ["上傳參考文件時，應剔除含有過期法令或非標準格式的草稿，確保資料庫中的範本皆為審核通過的優質範文，以維持 AI 生成公文的高品質與格式一致性。", "新聞稿中引述的受訪者姓名、職稱與數據（如參賽隊伍數、得獎名次），教師在正式送出前務必人工核對確認，防止 AI 產生命名幻覺。", "公文內文若包含特定學校受限經費密件或涉及個資之考核名單，上傳前必須徹底去識別化，嚴禁將敏感機密數據輸入個人帳號。", "提取時間節點後，教師仍需手動核對公文正本日期，避免部分帶有「另行函知」或跨年度修正說明的條款被 AI 誤判。"], "urls": ["https://www.youtube.com/watch?v=GA6xroGHTiw", "https://www.youtube.com/watch?v=yprm-lsANNY", "https://www.youtube.com/watch?v=6gpMx6kJXb0", "https://www.youtube.com/watch?v=mFsEqzuGPzo"]}, {"id": 19, "title": "LearnLM「引導式學習（Guided Learning）」不給答案蘇格拉底家教", "cat": "二、Gemini 引導式學習與互動測驗（LearnLM / Quiz）", "sub": "2.1 LearnLM / Guided Learning 蘇格拉底式家教", "platform": "引導式學習 / Quiz", "needs": ["學生自學與補救"], "audiences": ["學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞"], "orig_nums": [37, 49, 124, 209, 258], "steps": ["開啟 Gemini 啟用引導式學習（Guided Learning）模式（搭載專為教育訓練之 LearnLM 模型）。", "學生在課前預習或課後複習時，輸入自己不懂的學科題目或概念（如數學分數除法、自然科光合作用）。", "AI 嚴格啟動「不直接提供答案」機制，扮演蘇格拉底式的啟發導師，透過一連串階梯式的提問、生活比喻與線索提示，引導學童一步步自行思考推導。", "當學生回答出現偏差時，AI 即時給予溫和的正向反饋與方向修正，直到學生靠自己的思維徹底搞懂核心概念。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位精通蘇格拉底教學法的國中小專屬家教。針對我提出的[數學/自然/社會]難題，請嚴格遵守以下規則：\n1. 絕對不可直接給出最終答案或完整的解題算式。\n2. 每次只提出一個簡短、啟發性的引導問題，帶我回顧先備觀念。\n3. 根據我的每次回答給予正面鼓勵，並指出思考盲點，一步一步引導我自行找出正確解答。」"}], "pitfalls": ["若未在提示詞中下達「每次只問一個問題」的限制，AI 有時會一次拋出三個以上連續問句，容易讓國中小學童感到認知負荷過重而放棄作答。", "學生若缺乏耐心反覆要求「直接告訴我答案」，AI 需保持引導立場，可適度給予更簡化的選項式線索（二選一），而非直接妥協公布答案。", "若未在提示詞中約束「判定通關標準」，AI 容易在學生第一次簡短回答時就認定過關，失去引導深究的意義。", "提示詞中應提醒學生使用語音輸入或完整句子回答，避免學生打字過慢影響課堂進度。"], "urls": ["https://www.youtube.com/watch?v=pE-gheiIEaA", "https://www.youtube.com/watch?v=DzBhj2HdXF8", "https://www.youtube.com/watch?v=lRbo-4qGChA", "https://www.youtube.com/watch?v=BWwqmfDbMrc"]}, {"id": 20, "title": "「雙向分流」課後解惑家教模板（觀念直球釋疑 ✕ 習題引導防抄作業）", "cat": "二、Gemini 引導式學習與互動測驗（LearnLM / Quiz）", "sub": "2.1 LearnLM / Guided Learning 蘇格拉底式家教", "platform": "引導式學習 / Quiz", "needs": ["學生自學與補救"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學", "親師溝通"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [139, 185, 289], "steps": ["學生放學後寫作業常遇瓶頸且無人發問，若使用純「引導式學習」，當學生只想快速搞懂某個專有名詞時，AI 過度引導會讓學生失去耐心；若直接開放一般問答，學生又會把整題作業貼上直接抄襲答案。", "教師開啟 Gemini 新對話或快捷技能（Skills），套用「課後學科解惑家教」系統提示詞模板。", "在 AI 指令中設定「雙向分流架構」：\n- 分流 A（純知識與名詞）：當學生詢問「定義、概念說明、優缺點或生活實例」時，直截了當以繁體中文給出清晰精準的解釋與生動譬喻。\n- 分流 B（具體習題與作業）：當學生輸入具體題目、選擇題或計算題時，嚴格啟動蘇格拉底引導機制，絕不直接給出最終答案，而是拆解題幹關鍵線索、反問引導問題，一步步引導學生自行推導解答。", "在對話中附加該學期單元的「教材核心筆記 PDF」與「習作題庫 PDF」，作為回答依據以防止幻覺。", "完成後點選「共用（Share）」，產生專屬連結或製作為 QR Code 貼在聯絡簿或派發至 Google Classroom，供全班在課後自主溫習。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位精通台灣國中小課綱的專屬課後學科輔導助教。請根據我上傳的教材資料，遵循嚴格的【雙向分流問答原則】：\n【分流規則】：\n1. 【知識定義詢問】：若學生詢問名詞定義、原理法則、學科概念或優缺點比較（例如『什麼是浮力？』），請用繁體中文給予清晰直接的解答，並附帶一個貼近生活的小比喻。\n2. 【具體題目詢問】：若學生貼出具體習作題目、考卷單選題或計算題（例如『這題選 A 還是 B？』、『這題怎麼算？』），嚴格禁止直接提供答案或完整算式！你必須先挑出題目中的關鍵已知條件，向學生提出一個引導性的啟發問句，帶領學生回顧課本先備觀念，一步一步引導學生自己算出正解。」"}], "pitfalls": ["學生有時會透過「請幫我檢查這題答案對不對」來套出答案；在提示詞規範中需特別防範此類 Prompt 破解，要求 AI 即使學生追問答案，也只能回覆「你覺得哪一個步驟比較不確定呢？我們一起來檢查」而非直接判定對錯。", "上傳的教材 PDF 應確保文字層可搜尋，若為純圖片掃描檔可能影響 AI 檢索精準度，建議先進行 OCR 辨識後再上傳。", "若提示詞未嚴格限定「每次只問一個問題」，AI 有時會一口氣拋出完整解題步驟與自問自答，讓學生失去思考空檔；必須強制約束單次回應長度。", "高中或國中進階題型若僅上傳題目截圖，AI 偶爾會因解題路徑不同而給出超綱公式；建議引導學生連同課本章節標題一併拍攝上傳，確保解題方法符合學校課綱。"], "urls": ["https://www.youtube.com/watch?v=Hq5s9w5OgMI", "https://www.youtube.com/watch?v=EAET4jVsfvI", "https://www.youtube.com/watch?v=-VcWjVn-q7c"]}, {"id": 21, "title": "學科與會考專屬備考教練（真題解答雙餵入＋考卷 PDF 逐題問診）", "cat": "二、Gemini 引導式學習與互動測驗（LearnLM / Quiz）", "sub": "2.1 LearnLM / Guided Learning 蘇格拉底式家教", "platform": "引導式學習 / Quiz", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫"], "orig_nums": [43, 134, 305], "steps": ["開啟 Gemini 新對話或快捷技能（Skills），套用「國中會考解題小老師」系統提示詞模板。", "【第一步：角色定義】：明確設定 AI 為熟稔台灣 12 年國教課綱與會考命題趨勢之資深國中名師，語氣親切幽默，專門指導國中生會考複習。", "【第二步：知識庫雙餵入】：至教育部或心測中心官方網站下載歷屆會考「真題試卷 PDF」與「官方標準解答 PDF」，同時上傳至知識庫作為嚴格作答依據，徹底消弭 AI 幻覺。", "【第三步：互動機制勞束】：設定「一次只出一題模擬考題，等待學生作答後才進行解析；答對給予正項鼓勵，答錯詳細剖析迷思概念與破題關鍵」；每完成 10 題後自動產出個人化弱點診斷報告與進步指南。", "國中理化或自然科段考、模擬考結束後，課堂上一對三十名學生，常有許多害羞學童不敢當眾舉手發問錯題，導致訂正流於抄寫答案。", "教師或學生將整份模擬考卷或段考試卷的 PDF 檔案直接上傳至 Gemini 對話框。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位專門輔導台灣國中教育會考的資深補習班名師。請參考我上傳的歷屆會考真題與解答 PDF：\n【互動規則】：\n1. 嚴格限定僅能根據上傳的會考範圍出題與解題，不可超出國中課綱範疇。\n2. 模擬測驗時『一次只出一題』，等待我回答後再進行下一題。\n3. 當我作答正確，請給予簡短正面肯定；當我作答錯誤，請溫柔指出錯誤盲點在哪一步驟，並用生動生活比喻說明正確解題觀念。\n4. 累積完成 10 題後，主動為我產出一份『弱點知識點總結與後續複習指南』。」"}, {"label": "進階／延伸提示詞（原 #134）", "text": "「請啟用『引導式學習』模式。我已經上傳了這次的國中[理化/生物]模擬考卷 PDF，請用繁體中文跟我對話。我想請教第 4 題，請不要直接告訴我答案，請一步步提問引導我思考，幫我釐清這題背後的核心觀念與生活情境應用。」"}], "pitfalls": ["上傳試題時務必連同「官方標準解答」一同上傳，若僅餵入試題，AI 在推理解題時偶爾仍可能算出錯誤答案。", "必須嚴格限制「一次只出一題」，若未下達此指令，AI 往往會一次性列出整張測驗卷，失去互動式隨堂診斷家教的意義。", "在部分瀏覽器或帳號環境下，切換為引導式學習時 AI 偶爾會預設以英文回覆；若出現英文，只需在對話中提示「請用繁體中文跟我對話」即可立即校正。", "若上傳的考卷 PDF 包含複雜表格或排版較為緊湊，學生僅輸入題號時 AI 偶爾可能定位到鄰近題目；若有偏差，可補充該題的第一句題幹關鍵字（例如「我想問第 4 題關於生物排出廢棄物那題」）以確保精準鎖定。"], "urls": ["https://www.youtube.com/watch?v=BkhBajERIFY", "https://www.youtube.com/watch?v=QVE8lQfuUbU", "https://www.youtube.com/watch?v=o_CUcfywLeM"]}, {"id": 22, "title": "手機拍照課本提煉「學霸筆記」、考前公式字庫與單元預習", "cat": "二、Gemini 引導式學習與互動測驗（LearnLM / Quiz）", "sub": "2.1 LearnLM / Guided Learning 蘇格拉底式家教", "platform": "引導式學習 / Quiz", "needs": ["學生自學與補救"], "audiences": ["學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [4, 15, 44, 51, 156, 173, 237, 290], "steps": ["用手機清晰拍攝課本單元頁面照片，連同考古題 PDF 匯入 AI 工具建立基準。", "設定 AI 扮演「國中小學科指導專家」，要求其對話風格淺顯易懂、聚焦於答題技巧。", "命令 AI 從課文中提煉出四大模組：核心重點觀念、考試必考句型/公式、常見解題盲點、單元總結。", "儲存筆記並匯出為 Google 文件，作為全班複習或差異化補救教學的重點指南。", "開啟手機或平板上的 Google Gemini App。", "點擊相機圖示，直接拍攝課本單元頁面或黑板公式（如國一二元一次方程式、負負得正數線圖）。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位國中小學科教學指導專家。請分析這份課本照片內容，用適合學生的淺白語言整理出一份『單元學霸筆記』。請包含四個模組：1. 核心重點觀念 2. 考試必考句型/公式與生活例句 3. 學生最常犯錯的解題盲點 4. 一分鐘單元精華總結。」"}, {"label": "進階／延伸提示詞（原 #15）", "text": "「你是一位親切有耐心的國中數學老師。請根據我拍攝的課本照片內容，分階段為國一學生講解此單元的『核心定義』與『公式由來』。請使用貼近生活的情境比喻說明，並特別列出學生在初學此觀念時『最容易搞混或答錯的三個觀念盲點』。」"}], "pitfalls": ["手機拍照若光線不足或頁面反光，會影響 OCR 文字準確性，進而導致 AI 產生幻覺。", "提示詞若太過寬泛，AI 容易抄錄整篇課文，必須明確指定模組分類與精煉要求。", "拍攝課本若有反光、角度歪斜或手指遮擋，文字與數學符號（特別是正負號、次方、根號）可能辨識錯誤，拍攝時需平放且光線充足。", "學生若直接拿習作拍照詢問，容易變成直接抄答案；因此提示詞必須強調「分階段步驟引導、給予啟發提示」，嚴禁直接給出最終計算結果。"], "urls": ["https://www.youtube.com/watch?v=I40w0CiP-5k", "https://www.youtube.com/watch?v=A6PbiWPRU6k", "https://www.youtube.com/watch?v=BkhBajERIFY", "https://www.youtube.com/watch?v=DzBhj2HdXF8"]}, {"id": 23, "title": "Gemini 原生「互動式測驗（Interactive Quiz）」與 Keep Learning 自適應閉環", "cat": "二、Gemini 引導式學習與互動測驗（LearnLM / Quiz）", "sub": "2.2 原生互動式測驗與考後診斷補救閉環", "platform": "引導式學習 / Quiz", "needs": ["出題評量"], "audiences": ["學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "一鍵匯出表單／簡報／Word"], "orig_nums": [63, 64, 125, 126, 135, 136], "steps": ["接續完成 Gemini 互動式測驗的 10 道題目後，系統自動結算整體得分與正確率（例如答對 6 題）。", "點擊「分析報告」，Gemini 瞬間產出一份精準的弱點診斷建議，明確指出學生「哪部分表現優異熟練」與「哪部分概念仍混淆、建議優先加強」。", "點選報告下方的「學習卡（Flashcards）」功能，AI 自動依據測驗涉及的核心名詞萃取生成翻轉字卡，讓學童快速複習定義與關鍵字。", "點選「研讀指南（Study Guide）」按鈕，Gemini 會針對學生答錯的特定迷思概念，即時編撰專屬的微講義補充閱讀材料。", "完成閱讀後，還可點選「生成更多問題」或「提高難度」，針對未熟練的概念進行二次針對性練習，達成完整的自主學習複習閉環。", "在經歷「多模態診斷 ➔ 蘇格拉底引導 ➔ 隨堂測驗驗證」的完整學習歷程後，所有互動歷程與弱點數據已完整沉澱於當前 Gemini 上下文中。"], "prompts": [{"label": "核心提示詞模板", "text": "「我已經完成了剛才的 10 題互動測驗，請根據我的作答表現：\n1. 為我生成一份弱點診斷分析報告，具體列出我已掌握的單元觀念與建議補救的弱點盲點。\n2. 針對本單元核心科學概念製作一組複習學習卡（Flashcards）。\n3. 為我整理一份專屬的『重點研讀指南（Study Guide）』，針對我答錯的觀念進行重點講解與生活實例說明。」"}, {"label": "進階／延伸提示詞（原 #126）", "text": "「我們已經完成了完整的學習閉環。請綜合以上的所有對話紀錄（包含最初的錯題診斷、剛才引導的思考過程、以及測驗中卡頓的盲點）：\n為我生成一份專屬的國小/國中『考前一分鐘錯題急救衝刺筆記』：\n【格式結構】：\n1. 【經典錯題照妖鏡】：列出 1 題最具代表性的錯題，清楚對比『我的常見錯誤算式』與『正確解題步驟』。\n2. 【解題核心心法】：用國中小學生一聽就懂的口訣總結破題關鍵（如：先乘除後加減、括號優先）。\n3. 【考場臨門一腳提醒】：列出 3 點明天進考場下筆前必須在心中默念的避坑提醒。\n請排版工整簡練，以便我一鍵匯出至 Google 文件列印使用。」"}], "pitfalls": ["學生在查看弱點診斷報告時，若直接跳過「研讀指南」而立即再次點擊出題，容易再次犯同樣的邏輯盲點；教師應引導學生確實閱覽生成的文字指南後再挑戰進階題。", "學習卡預設以關鍵字為主，適合考前快速翻牌記憶；若需深入理解公式或計算推導，仍應以研讀指南的文字說明為準。", "急救筆記篇幅切忌冗長，若字數過多會失去「考前 1 分鐘快速掃視」的功能；務必嚴格限制在單頁 A4 篇幅內。", "不同單元（如幾何、分數、方程式）應各自建立專屬筆記，切忌將一整個學期所有科目混在同一個對話串產出，以免筆記重點混雜分散。"], "urls": ["https://www.youtube.com/watch?v=EVlPnpBxyBY", "https://www.youtube.com/watch?v=lRbo-4qGChA", "https://www.youtube.com/watch?v=21vY5Hh-k-A"]}, {"id": 24, "title": "考後錯題多模態拍照診斷（五大錯誤歸因、變式題與訂正進度追蹤）", "cat": "二、Gemini 引導式學習與互動測驗（LearnLM / Quiz）", "sub": "2.2 原生互動式測驗與考後診斷補救閉環", "platform": "引導式學習 / Quiz", "needs": ["出題評量"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學", "親師溝通"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [16, 123, 235, 249, 254, 307], "steps": ["學生考完試或寫完作業後，以手機相機拍攝批改後的錯題（如國一一元一次方程式應用題）。", "透過語音或文字指令，要求 Gemini 診斷學生的錯誤步驟、剖析盲點，並產出清晰的逐步訂正引導。", "接續下達變式題指令：「請依據此題測驗的核心觀念，自動出 5 題數字不同但情境類似的練習題」。", "教師或家長可將這 5 題類似題印製為個人化「弱點補救學習單」，讓學生即時實作以鞏固概念。", "國小數學教師批改習作或單元考卷時，常發現學童出現千奇百怪的錯誤解法，若僅歸咎於「粗心」往往無法對症下藥。", "教師利用手機拍下學童計算過程或文字題列式，上傳至 Google Gemini。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位國中數學輔導老師。請看這張考卷上的錯題照片：\n1. 請幫我找出學生可能的計算或邏輯錯誤盲點在哪個步驟，並給予溫和的訂正提示。\n2. 依據本題考查的核心觀念，請為我出 5 題難度相當、題型類似的『同型變式練習題』供課後練習，並在文末附上詳細解答與評分標準。」"}, {"label": "進階／延伸提示詞（原 #249）", "text": "「你是一位擁有 20 年教學經驗的國小數學資源班與補救教學專家。請分析這張學生寫錯的四年級數學『多位數除法與估商』習作照片：\n【診斷指標】：請依據數學學習五大錯誤類型進行精準歸因：\n1. 事實型錯誤（基礎乘法或減法算錯）\n2. 程序性錯誤（估商試商不準、少補零、位值對齊錯誤）\n3. 概念型錯誤（對除法餘數需小於除數的意義不理解）\n4. 語言轉譯型錯誤（若為應用題，是否受多餘數字干擾）\n【輸出要求】：\n- 指出學生是在哪一個計算步驟出現思維斷點。\n- 說明導致該錯誤的根本原因與常見迷思。\n- 提供教師 1 分鐘向學生點撥突破的口語引導話術。」"}], "pitfalls": ["拍攝考卷時若包含紅色批改筆跡或凌亂計算過程，AI 有時會將塗鴉誤認為題目文字，建議在平整處重新圈出題目或裁切乾淨後上傳。", "AI 生成的類似題有時計算結果會出現複雜無限循環小數，教師可要求「答案設定為整數過簡單分數」，更符合國中命題習慣。」", "上傳學生直式計算照片時，需確認光線充足且算式筆跡清晰；若鉛筆擦拭痕跡模糊，AI 可能會誤判數字（例如將 6 誤判為 0），影響診斷正確度。", "教師不可單看 AI 的分類標籤，仍應結合該學童平時在課堂的口語表達，確認學童是否僅是計算時看錯行（視覺空間問題）而非概念不懂。"], "urls": ["https://www.youtube.com/watch?v=A6PbiWPRU6k", "https://www.youtube.com/watch?v=jiCNEGF_Y8U", "https://www.youtube.com/watch?v=lRbo-4qGChA", "https://www.youtube.com/watch?v=4uF1oblLSig"]}, {"id": 25, "title": "課後 AI 輔導對話數據回流分析：生成「全班迷思概念診斷週報」", "cat": "二、Gemini 引導式學習與互動測驗（LearnLM / Quiz）", "sub": "2.2 原生互動式測驗與考後診斷補救閉環", "platform": "引導式學習 / Quiz", "needs": ["出題評量", "學生自學與補救"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [140], "steps": ["學生在放學後或假日使用教師指定的 AI 引導提示詞（如 Guided Learning 課後家教）進行學科問答與作業訂正。", "教師透過支援對話歷程追蹤的平台或匯出學童問答日誌（Chat History），收集全班過去一週與 AI 的互動問答紀錄。", "將去識別化後的班級提問文字日誌匯整為純文字檔案（TXT 或 Google Docs），上傳至 Gemini 視窗。", "命令 Gemini 扮演「教學評鑑與學習診斷專家」，針對全班數百條問答數據進行群集分析。", "Gemini 於數秒內產出一份結構完整的「全班學習痛點診斷週報」：歸納出本週學生提問頻率最高的前三大迷思概念、各題目類型的平均卡關步驟，並為教師產出下週課堂的「5 分鐘重點補救教學澄清教案」。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位資深教學診斷與學習成效評鑑專家。這份檔案是本班國中生過去一週使用課後 AI 家教的去識別化對話歷程紀錄：\n請幫我進行深度分析並產出一份『班級學習痛點診斷週報』：\n1. 統計與歸納本週學生卡關最頻繁、重複發問率最高的 3 大迷思概念與核心課題。\n2. 分析學生在解題時最常卡在推論的哪一個認知環節（例如：公式代入錯誤、題意理解偏差或單位換算疏忽）。\n3. 針對這 3 大痛點，為教師設計一份下週一課堂上可直接使用的『5 分鐘迷思概念釐清講稿與對比提問問句』。」"}], "pitfalls": ["將學童對話日誌上傳至 AI 前，必須嚴格落實個資保護（去識別化原則），濾除學生的姓名、座號或私密對話紀錄，避免違反個資法。", "若提問日誌數量龐大（超過數萬字），建議先依單元或日期分段，或使用具備超長上下文處理能力的 Pro 模型進行全域分析，避免資訊被截斷。"], "urls": ["https://www.youtube.com/watch?v=Hq5s9w5OgMI"]}, {"id": 26, "title": "「以 AI 提示 AI」：教科書 PDF 一鍵轉化單檔互動教學網頁（雙階段管線）", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.1 互動教材網頁、記憶卡與隨堂測驗", "platform": "Gemini Canvas", "needs": ["互動遊戲網頁"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫"], "orig_nums": [22, 117, 196, 234, 276], "steps": ["在 Gemini Notebook 中已有完整的單元教材與題庫資料。", "讓 Gemini Canvas 自動寫出包含互動測驗、即時計分與生動介面的單檔 HTML 互動教材網頁。", "國小各科教師手邊擁有康軒、南一或翰林出版社的電子書課本 PDF，但傳統備課難以將單元內容快速轉化為多元的課堂互動元件。", "利用簡易網頁工具擷取課本單元的核心活動頁面（例如六年級自然「探索天氣的變化」活動一 PDF），避免整本電子書過於龐大。", "上傳 PDF 至 Google Gemini，輸入重點整理指令；完成後在右上角點擊展開 Canvas 模式的「五大功能」選單。", "功能一【互動網頁教材（Webpage）】：點擊「網頁」，AI 自動將天氣冷暖氣團、鋒面移動與觀測重點編寫為超過 600 行的 HTML/JS 互動網頁，內建重點折疊面板與問答展示，直接投影於觸控大屏供學生探索。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位資深教育軟體架構師與提示詞工程師。請根據我來源庫中的這份[單元名稱]教材資料：\n為我撰寫一份專門提供給『Gemini Canvas』建立單檔互動教學網頁的精確提示詞（Prompt）。\n提示詞內容需包含：\n1. 網頁功能定位（互動式知識複習測驗 Web App）。\n2. 介面視覺規範（適合國中小學生的清晰 RWD 排版、卡片翻轉效果）。\n3. 核心功能邏輯（至少 5 題單元測驗、即時正誤回饋、計分機制）。\n4. 要求 Canvas 產出單一完整 HTML 檔案（內嵌 Tailwind CSS 與 JavaScript）。」"}, {"label": "進階／延伸提示詞（原 #234）", "text": "「請分析我上傳的國小六年級自然科『探索天氣的變化』課本 PDF，並在 Canvas 模式中建構智慧課堂學習模組：\n1. 先萃取單元核心學習概念（包含氣團特徵、鋒面交會與天氣圖符號判讀）。\n2. 生成一份排版精美、適合觸控大屏操作的單頁式 HTML 互動教學網頁。\n3. 同步產出 10 題附帶詳解的隨堂診斷測驗題，以及 20 張正反面觀念快閃卡（正面關鍵提問，背面解答要點）。」"}], "pitfalls": ["教師若自己寫程式提示詞常因描述不夠嚴謹導致網頁出錯，透過 Notebook 先將教材轉化為標準提示詞再餵給 Canvas，成功率顯著提升。", "Canvas 生成網頁後需在對話視窗內實機試玩測驗邏輯，避免 JavaScript 題庫變數有漏括號或計分錯誤。", "在 Canvas 點選「資訊圖表」時，目前部分環境容易再次生成純網頁格式；若要繪製高畫質純圖片海報，建議切換至 NotebookLM 的「資訊圖表」工具生成效果更佳。", "生成語音摘要（Podcast 雙人對談）需耗費較長時間（約 5 分鐘以上），若遇到介面轉圈停滯，可直接按重新整理，系統後台通常已運算完成並可立即播放。"], "urls": ["https://www.youtube.com/watch?v=tgNOcc-lGVc", "https://www.youtube.com/watch?v=irGkgairFh0", "https://www.youtube.com/watch?v=Ak_NV0KPcrQ", "https://www.youtube.com/watch?v=YAPRM8TbENc"]}, {"id": 27, "title": "免程式碼打造「互動翻牌發音單字卡／快閃記憶卡（Flashcards）」", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.1 互動教材網頁、記憶卡與隨堂測驗", "platform": "Gemini Canvas", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [5, 115, 197], "steps": ["將課本核心單字表匯出為結構化 CSV 檔（包含單字、詞性、中文解釋、生活例句）。", "開啟 Gemini 切換至 Canvas 模式，將 CSV 內容與介面需求輸入。", "用自然語言指令要求 AI 寫出具備翻卡動畫、真人發音朗讀（Web Speech API）、自適應手機與平板尺寸的互動小工具。", "透過對話進行 5~6 次微調（修正按鈕延遲、排版間距），將產出的單檔 Web App 分享給學生在平板上自主練習。", "國小學童在課後複習學科專有名詞、歷史事件或自然科定義時，傳統紙本死記硬背容易產生疲乏感。", "Gemini Canvas 即刻在右側編寫並渲染出一套高互動性的數位快閃記憶卡 Web 元件。"], "prompts": [{"label": "核心提示詞模板", "text": "「請使用我提供的單字數據，在 Canvas 中建立一個互動式單字學習卡 Web App。功能要求：正面顯示英文單字與詞性，點擊翻轉背面顯示中文解釋與例句，並提供發音按鈕調用標準真人發音朗讀單字與例句；按鈕點擊需即時無延遲，版面適合國中小學童在平板操作。」"}, {"label": "進階／延伸提示詞（原 #197）", "text": "「請根據剛才上傳的國小教科書單元內容，在 Gemini Canvas 中生成一套『互動式數位快閃學習卡（Flashcards Web App）』：\n【規格需求】：\n1. 共製作 20～30 張快閃卡，涵蓋本單元所有核心概念、名詞定義與重要事實。\n2. 每張卡片正面顯示問題，點擊卡片即翻轉至背面顯示答案與解析。\n3. 內建語音朗讀發音按鈕，點選可朗讀卡片上的中文字句。\n4. 卡片下方提供『我答對了』與『需要再練習』按鈕，上方動態顯示答題進度條與正確率統計。\n5. 整體介面清爽童趣，適合國小學生在平板上自主練習。」"}], "pitfalls": ["調整程式碼時切忌頻繁開新對話，應在同一個 Canvas 視窗中持續交代微調指令，保持代碼上下文一致性。", "網頁發音功能需指定相容於行動裝置瀏覽器的語音合成 API，避免部分學校平板無法出聲。", "提示詞中若未明確要求「包含正確答案與觀念解析」，AI 有時僅會輸出正面的問答字卡而遺漏背面的詳細解說；務必強調「雙面翻轉架構與詳解」。", "快閃卡題數建議設定在 20～30 題之間，若單次要求生成過多題目（如超過 50 題），容易因單次代碼輸出字數達到上限而導致程式碼未閉合中斷。"], "urls": ["https://www.youtube.com/watch?v=I40w0CiP-5k", "https://www.youtube.com/watch?v=YAPRM8TbENc", "https://www.youtube.com/watch?v=Ak_NV0KPcrQ"]}, {"id": 28, "title": "動態擴充隨堂測驗網頁、診斷報表與「不給答案」段考訂正小助手", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.1 互動教材網頁、記憶卡與隨堂測驗", "platform": "Gemini Canvas", "needs": ["出題評量", "互動遊戲網頁", "行政公文與研究"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [116, 245, 253, 265, 294], "steps": ["傳統紙本出題或利用 Google 表單出題耗費教師大量排版與格式校對時間，且難以即時提供兼具遊戲化反饋的介面。", "開啟 Gemini 網頁介面並切換至「Canvas（畫布）」模式。", "上傳國小國語單元課文檔案（或直接貼入課文全篇文字），並附加出題功能需求（包含 5~10 題選擇題、答題計分、排行榜、答題歷史記錄與各題難度統計）。", "教師點擊右上角「分享」複製測驗連結派發給全班學生（支援手機、平板或 Chromebook 瀏覽器作答），測驗完成後系統自動匯出全班答題數據與答對率診斷報表，立即掌握全班學習成效。", "國中各科（國文、數學、自然、社會）在段考後檢討試卷時，傳統一節課僅能挑選少數熱門錯題講解，教師難以兼顧不同學生的個別錯題；若直接印發紙本詳解，學生往往抄完答案即缺乏深層思維。", "阿開老師獨創「兩步驟心法」："], "prompts": [{"label": "核心提示詞模板", "text": "「【國小國語 Canvas 線上測驗生成 Prompt】：\n請以附件提供的國小國語課文內容為基礎，在 Canvas 模式下為我製作一份『5 題線上互動式評量網頁』：\n1. 【題型與層次】：包含 3 題字詞語意理解題、2 題段落核心主旨推論題，每題提供 4 個選項並標註正確答案與詳解。\n2. 【互動功能要求】：\n - 美觀具童趣風格的網頁介面，支援行動載具作答。\n - 學生送出答案後即時顯示答題正誤與解析。\n - 具備單次測驗得分總結、做答歷史記錄與班級排行榜功能。\n3. 【教師端報表】：具備『各題答對率統計與錯題熱點診斷』摘要，讓教師一眼看出哪一題需要課堂重述。」"}, {"label": "進階／延伸提示詞（原 #253）", "text": "「【第一階段：試卷解題與 Markdown 題庫生成 Prompt】：\n請仔細閱讀我上傳的國中段考考卷 PDF：\n1. 請將每一題的題幹、四個選項（A~D）、正確解答與詳細解題思維解析完整提取。\n2. 若涉及圖形或閱讀文章，請精簡提煉題幹關鍵線索。\n3. 全程使用標準 Markdown 語法格式輸出，方便後續程式碼解析。\n\n【第二階段：Canvas 三步驟引導訂正網頁建置 Prompt】：\n請在 Canvas 模式中，依據下方附帶的段考題庫 Markdown 資料，撰寫一個單一 HTML/JS『段考思維引導互動訂正網頁』：\n1. 頂部設置 1~40 題號按鈕，點選切換題目。\n2. 核心機制：學生點選題目後，AI 擔任引導教練，先丟出一個思考引導問句，嚴禁直接公布答案。\n3. 設置『給我小提示』按鈕與回答輸入框；學生回答正確後才展示完整解析與鼓勵語。\n4. 頂端包含『個人訂正進度條（已訂正題數/錯題數）』。」"}], "pitfalls": ["課文上傳時需確保文字段落清晰完整，避免因 PDF 掃描檔文字辨識不清造成 AI 誤判字詞語意而產出偏頗題目。", "產出的網頁為純前端互動應用，若需跨日長期保存全班作答歷史，建議提醒學生於當堂課完成或搭配 Google Classroom 進行成果回傳。", "在執行第二階段組裝網頁時，務必在 Gemini 中「開啟全新對話」；若在剛才跑出長篇題庫的同一個對話中直接叫 AI 寫網頁代碼，AI 容易因上下文過長而記憶混亂或省略大量題目。", "考卷中有圖形或幾何插圖的題目，不建議耗費數小時手動把圖檔切成圖床放進網頁；網頁設計為「思維引導小助手」，圖示直接要求學生看桌上的實體考卷即可，備課僅需 10 分鐘即可完成。"], "urls": ["https://www.youtube.com/watch?v=Y3EV6xELGr0", "https://www.youtube.com/watch?v=oMwzKCsaSNg", "https://www.youtube.com/watch?v=Ak_NV0KPcrQ", "https://www.youtube.com/watch?v=qoqwIzDzgy4"]}, {"id": 29, "title": "動態單字／概念心智網（Force-directed Graph）與學生自主除錯互評", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.1 互動教材網頁、記憶卡與隨堂測驗", "platform": "Gemini Canvas", "needs": ["互動遊戲網頁"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "一鍵匯出表單／簡報／Word"], "orig_nums": [81, 255, 272], "steps": ["開啟 Google Gemini 切換至 Canvas 模式，輸入前端教學工具開發需求，指示 AI 撰寫一個單檔 HTML/JS「動態單字/概念網（Word/Concept Web）」互動學習工具。", "設定介面規範：右上角支援多語言切換（繁體中文、英文等），中央提供搜尋/新增輸入框，中央畫布採用力導向圖（Force-directed graph）物理模擬效果，支援滑鼠滾輪/觸控板縮放與節點自由拖曳。", "輸入任意學科關鍵詞（例如：social media、ecosystem、光合作用），系統自動在畫布中央生成核心節點；接續輸入相關詞彙時，AI 自動推導關聯性並以動態連線與節點串接。", "為各個節點配置互動微學習選單：點選節點可觸發「概念展開（Expand concept）」自動衍生子節點，或點選「生活類比（Analogous example）」由 AI 調用淺白生活實例輔助理解。", "支援跨節點「因果路徑追蹤（Find path）」：按住 Ctrl 鍵複選兩個概念節點（如 social media 與 platform growth），系統自動高亮標示兩者間的中介節點（如 network effects），並在右側側邊欄詳細解析兩者的因果關聯機制。"], "prompts": [{"label": "核心提示詞模板", "text": "「請在 Canvas 模式下為我製作一個單檔互動網頁工具【動態概念心智網（Word & Concept Web）】：\n【視覺與版面】：\n1. 採用力導向圖（Force-directed graph）動態節點連線效果，節點支援拖曳、畫布支援縮放。\n2. 頂部提供輸入框，輸入中英文單字或學科概念時，自動生成節點並根據語意關聯性建立連結。\n【探究功能】：\n1. 點擊節點展開功能選單：包含『概念擴展（產生關聯子節點）』與『生活實例類比說明』。\n2. 支援路徑追蹤（Find Path）：選取任意兩個節點，自動高亮路徑並在右側側邊欄解釋兩者的因果關聯。\n3. 請將所有 HTML、CSS 與 JavaScript 完整封裝於單一檔案中。」"}], "pitfalls": ["在 Canvas 中生成力導向圖時，若未對物理引擎的引力與斥力參數進行約束，當節點數量過多（超過 15 個）時畫面容易劇烈晃動或互相重疊，建議在提示詞中加入「阻尼係數與最大節點間距限制」以維持畫面穩定。", "若學生輸入彼此完全無關的詞彙，AI 運算連線時可能會因找不到關聯而將節點散落至畫布邊緣，教師可引導學生從核心主題逐步向外發散輸入，學習效果最佳。", "學童初次下達遊戲指令時，容易提出過於複雜的 3D 或大型物理引擎要求，導致老舊平板運算卡頓甚至瀏覽器崩潰；教師應預先規範「以 2D 平面點擊、翻牌或問答為主的輕量網頁遊戲」。", "課堂發放載具前，教師應先與學童約定「本堂課重點在於檢視遊戲是否符合數學/自然科學原理，而非沉迷於無關的遊戲音效與視覺裝飾」。"], "urls": ["https://www.youtube.com/watch?v=L4j6nEkNm8I", "https://www.youtube.com/watch?v=oMwzKCsaSNg", "https://www.youtube.com/watch?v=yGcMKmZqdpk"]}, {"id": 30, "title": "學科「3D 翻翻樂／配對與闖關複習遊戲」通用生成模板（含無焦慮模式）", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.2 學科遊戲化 Web App 與班級小工具", "platform": "Gemini Canvas", "needs": ["互動遊戲網頁"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [54, 76, 77, 79, 163, 220, 221, 244, 270, 300, 327, 328, 330, 331], "steps": ["開啟 Gemini 新對話或快捷技能（Skills），建立「學生互動教材生成精靈（Pupil Interactive Activity Generator）」提示詞模板。", "在系統指令（System instructions）中寫入前置校驗機制：當使用者啟動對話時，先發送提醒確認使用者「已開啟 Canvas 模式」，並主動引導教師輸入四個核心維度：年級學齡（如國小幼兒園至國中階段）、學科與單元主題、具體學習目標、以及該活動在課堂中的定位（課堂開場引起動機、核心探究任務、課堂評量或課後作業）。", "設定 AI 具備「自動化適齡活動推薦」能力（例如輸入國小四年級數學乘法，AI 自動推薦對齊官方課綱檢定的九九乘法限時速算挑戰賽），並提供自訂覆寫選項。", "在生成前提供教師三大彈性調整選項：① 單一版本 vs 三種程度差異化版本（Different abilities）；② 是否開啟計時器與計分板，或選擇「移除計分與倒數計時」以打造消除學童測驗焦慮（Remove anxiety）的低壓力自主練習環境；③ 是否掛載無障礙文字朗讀（TTS）。", "教師回覆選定規格後，AI 立即呼叫 Canvas 快速輸出客製化互動遊戲，節省每次重複手寫繁瑣 Prompt 的時間。", "國小英語、自然或社會科在進行生字、動植物特徵或歷史地標複習時，傳統紙本字卡製作耗時且不易保存。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位精通國中小課堂遊戲化教學的 AI 助教【課堂互動教材生成精靈】。\n【執行流程與原則】：\n1. 每次開始時，請先提醒教師務必開啟 Canvas 工具。\n2. 請教師提供：年級、科目單元、學習目標與活動定位（引起動機/核心評量/作業）。\n3. 根據年級自動推薦 2 款最適合該年齡層的互動遊戲機制（如拼圖、配對、限時挑戰、情境卡選擇）。\n4. 詢問教師是否需要『低焦慮模式』（隱藏計時與分數，僅給予正向解題回饋）以及是否需要提供差異化難度版本。\n5. 收集需求後，在 Canvas 中生成單一完整且具備語音朗讀的互動網頁。」"}, {"label": "進階／延伸提示詞（原 #163）", "text": "「請在 Gemini Canvas 中為國小課堂設計並編寫一個單一檔案的『3D 翻翻樂卡牌記憶對對碰 Web 遊戲』：\n【遊戲內容】：以國小學科單元重點設計 8 組（共 16 張卡牌）配對（例如：正面顯示英文單字/動物圖示，背面顯示中文意義/生活習性）。\n【互動機制】：\n1. 卡牌具備流暢的 3D 翻牌動畫效果，點選翻開兩張，若配對成功則保持開啟並播放加分音效，配對失敗則延遲 1 秒自動翻回。\n2. 畫面上方顯示遊戲計時器、翻牌嘗試次數與累計得分。\n3. 全部配對完成後，跳出勝利過關彩帶慶祝動畫，並提供『再玩一次』按鈕與排行榜姓名輸入框。\n4. 輸出純單一 HTML 檔案（內建 CSS 與原生 JavaScript），完全適配平板觸控操作。」"}], "pitfalls": ["套用此提示詞模板時，若未在開頭強調「確認已開啟 Canvas 工具」，使用者容易忘記切換模式而只得到純文字；在模板第一條加入檢核提醒是確保成功率的關鍵。", "針對低成就或特教隨班附讀學生，計時倒數音效與扣分機制容易引發強烈挫折感，建議在提示詞中明確要求開啟「無焦慮模式」關閉時間限制與計分，聚焦於答錯後的引導式解析。", "* 卡牌配對數量應控制在 6～8 組（12～16 張卡牌）以內，若設定過多卡牌，在平板螢幕上顯示過於密集微小，容易造成小學童誤觸。\n* 在 Canvas 分享連結給學生時，若學生平板網路有嚴格代理伺服器或連線限制，可將生成的 HTML 檔案直接存到 Google 雲端硬碟或校內伺服器，讓學生下載後離線瀏覽器直接執行。", "線上發布桌遊卡牌前，務必先完成圖片生成與檢查後再執行發布；若未先確認圖樣便發布，後續將無法更改卡面圖像。"], "urls": ["https://www.youtube.com/watch?v=vvBAoBvzTvk", "https://www.youtube.com/watch?v=CFdj4VizYhM", "https://www.youtube.com/watch?v=-r_Cq9zMgoM", "https://www.youtube.com/watch?v=uzn7bg0Vtvk"]}, {"id": 31, "title": "英語聽力與拼字互動 Web App（Spelling Bee／單字配對語音即測即評）", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.2 學科遊戲化 Web App 與班級小工具", "platform": "Gemini Canvas", "needs": ["互動遊戲網頁"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [132, 279, 336], "steps": ["傳統國中小英語單字競賽（如 Spelling Bee、國小 300 單字或國中 1200 單字），教師若要自製聽力測驗，往往需經過「文字轉語音 ➔ 輸出 MP3 ➔ 上傳 YouTube ➔ 嵌入表單」等繁雜步驟。", "開啟 Gemini 切換至 Canvas 模式，輸入學年單字清單（單字、詞性、中文解釋與發音例句）。", "下達 Vibe Coding 指令，要求 AI 調用瀏覽器原生「Web Speech API 語音合成引擎」，開發互動式拼字測驗 Web App。", "定義測驗機制：學童點擊喇叭按鈕自動真人發音朗讀單字，學童在鍵盤或平板螢幕打字拼寫；系統即時判定正誤，提供即時計分、倒數計時與趣味打地鼠/翻卡獎勵動畫。", "Canvas 即時編譯並提供「共用分享網址」；全班學生在平板上點開連結即可無延遲進行拼字聽力闖關遊戲。", "國高中與國中小升學考試中，「一字多義（Multiple Meanings）」（如 solution 不僅是解決方案，亦代表化學溶液；plant 不僅是植物，亦可作工廠）是學童最常失分的深水區，傳統單字卡難以進行多情境對比。"], "prompts": [{"label": "核心提示詞模板", "text": "「請在 Canvas 模式下，利用我提供的這份國小/國中英語單字表，為學生開發一個『Spelling Bee 英語聽力拼字闖關 Web App』：\n【單字庫】：[貼上 15-20 個單字與中文釋義]\n【互動功能架構】：\n1. 點擊按鈕直接調用標準英式/美式發音朗讀單字（使用 Web Speech API，無需外部音檔）。\n2. 提供拼字輸入框，按下 Enter 即時校對：拼對給予叮咚音效與加分、拼錯顯示正確字母提示。\n3. 整合 60 秒倒數計時器與連續答對 Combo 連擊特效。\n4. 產出單一完整 HTML 應用，版面完全自適應 iPad/Chromebook 平板觸控。」"}, {"label": "進階／延伸提示詞（原 #279）", "text": "「請在 Gemini Canvas 模式中，為國中生撰寫一個免外部相依性的單頁式 HTML/JS『多義單字馬卡龍互動學習網頁』：\n【題庫內容範例】：\n1. solution：A. 解決方案（Math/Problem） B. 溶液（Chemistry）\n2. plant：A. 植物（Biology） B. 工廠（Industry）\n3. present：A. 禮物（Gift） B. 出席的（Attendance） C. 呈現（Display）\n【功能規範】：\n- 採用馬卡龍清新童趣配色，支援『聽音選義』與『看句選義』模式。\n- 整合 Web Speech API：支援學生點擊麥克風口說唸出英文例句，系統即時判斷並給予動態語音回饋。\n- 頂端包含計時器、即測即評分數與錯題分析彈窗。」"}], "pitfalls": ["學校平板若使用不同品牌瀏覽器（如 Safari 或舊版 Android Webview），Web Speech API 預設發音腔調可能略有差異；提示詞中需指定 lang \\= 'en-US' 以確保標準美語發音。", "英文單字大小寫比對時，AI 生成的驗證邏輯若未加入 .toLowerCase().trim()，學生若開頭大寫容易被誤判為錯誤；需在驗證中加入防呆去空格處理。", "呼叫瀏覽器語音辨識時，需在提示詞中明確加入「錯誤容忍與權限引導」，避免學生平板因未允許麥克風權限而導致按鈕無反應。", "多義詞的選項設計必須提供完整的生活例句語境，若僅給予單一孤立單字，學生將無法判斷該題所屬的具體詞義。"], "urls": ["https://www.youtube.com/watch?v=vqLDAGS3dIs", "https://www.youtube.com/watch?v=Oeqe95KKH1g", "https://www.youtube.com/watch?v=F2Cz6P9_YH0"]}, {"id": 32, "title": "運算思維邏輯迷宮與空間辨識互動遊戲（跨學科實作範例）", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.2 學科遊戲化 Web App 與班級小工具", "platform": "Gemini Canvas", "needs": ["互動遊戲網頁"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "免程式做網頁"], "orig_nums": [201], "steps": ["國小資訊科技課或低年級生活課程在推動運算思維（Computational Thinking）與方向感訓練時，傳統紙本迷宮缺乏即時動態回饋。", "開啟 Gemini 網頁版，選擇思考型 Pro 模型並點選切換至「Canvas 模式」。", "下達自然語言指令，要求 AI 建立一個「兒童方向與邏輯判斷迷宮遊戲 Web App」：包含機器人起點、道路障礙物與目標終點 G，提供前進、後退、左轉、右轉指令按鈕。", "遊戲機制自訂：在對話中進一步要求 AI 加入難度調整，如「增加移動速度調節滑桿」、「加入計時器與計步器」，AI 於右側 Canvas 視窗中秒級更新單一 HTML 程式碼並即時運行。", "課堂派發與教學：點擊右上角下載 HTML 檔案或直接複製分享連結，學生在平板載具上透過瀏覽器免安裝即可操作，親自排列指令引導機器人抵達終點，在趣味遊戲中建立演算法思維。"], "prompts": [{"label": "核心提示詞模板", "text": "「請在 Gemini Canvas 中以原生 HTML/CSS/JavaScript 為國小學童編寫一個『機器人迷宮運算思維 Web 遊戲』：\n【遊戲玩法規範】：\n1. 畫面中央為 6x6 方格迷宮地圖，設有機器人起點、散落的障礙石塊與終點旗幟 G。\n2. 下方提供指令控制面版（前進 1 格、左轉 90 度、右轉 90 度、重置、執行）。\n3. 學生需在控制列依序編排一系列動作指令後點選『開始執行』，機器人依照指令逐步前進。\n4. 成功抵達終點時跳出過關彩帶慶祝音效，撞牆或碰到障礙物時提示『再試一次，檢查轉向指令』。\n5. 包含遊戲計時器與計步器，介面色彩鮮明可愛，完全支援平板觸控操作。」"}], "pitfalls": ["初次生成時若未明確要求「先編排指令清單 ➔ 再點擊執行」，AI 可能會做成「點一下按鈕角色就立刻移動一格」的即時遙控遊戲，失去訓練學童「預先規劃演算法序列」的教學本意。", "若要在學校離線環境下使用，請將生成的網頁代碼另存為純 HTML 檔案，並確認音效使用 Web Audio API 合成聲音，避免因校園網路斷線無法載入外部音訊資源。"], "urls": ["https://www.youtube.com/watch?v=JsdqJFpA93k"]}, {"id": 33, "title": "「班級小管家／教學儀表板」（抽籤、倒數計時、加扣分與每日聯絡簿）", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.2 學科遊戲化 Web App 與班級小工具", "platform": "Gemini Canvas", "needs": ["互動遊戲網頁", "班級經營與親師"], "audiences": ["教師備課／行政", "學生課堂互動", "親師溝通"], "formats": ["直接複製提示詞", "免程式做網頁"], "orig_nums": [61, 131, 146, 161, 259], "steps": ["國小科任或導師在課堂進行班級經營時，常需頻繁切換計時器、抽籤網頁、加扣分表與聯絡簿投影，介面零碎且充斥廣告。", "開啟 Gemini 切換至 Canvas 模式，以純自然語言（Vibe Coding）向 AI 提出客製化單一網頁應用（Web App）需求。", "要求 AI 整合六大班級經營核心功能於單一儀表板：① 班級學生名單快速加扣分按鈕；② 自訂人數隨機抽籤與異質分組小工具；③ 課堂限時動態倒數計時器（大字體顯示）；④ 聯絡簿與回家作業即時投影看板；⑤ 今日課堂作業繳交檢核清單；⑥ 正向情緒彩虹卡抽卡與 AI 正向鼓勵解讀。", "Gemini Canvas 於數秒內編寫出包含 HTML、Tailwind CSS 與 JavaScript 的單一程式碼並在右側即時渲染運行。", "教師在對話中持續微調（例如：「請幫我把倒數計時器數字放大兩倍」、「增加抽籤音效」），滿意後點擊下載為單一 .html 檔案，上課時在大螢幕或電子白板隨開即用。", "國小導師每天放學前需在黑板手寫聯絡簿供全班抄寫，放學後還需在班級家長 LINE 群組發布通知；手動打字不僅繁瑣，且常面臨漏寫通知或回覆家長的情緒負擔。"], "prompts": [{"label": "核心提示詞模板", "text": "「請在 Gemini Canvas 中以純原生 HTML、CSS 與 JavaScript 為國小班導師設計一個單一檔案的『班級經營多功能教學儀表板 Web App』：\n【功能模組】：\n1. 【加扣分系統】：內建 1~35 號學生卡片，點擊可快速 +1 或 -1，並具備全班分數重設與排序功能。\n2. 【課堂計時器】：提供 1分鐘、3分鐘、5分鐘快捷鍵與自訂秒數，時間到調用 Web Audio API 發出清脆叮咚聲。\n3. 【隨機抽籤機】：可自訂抽出 1~5 位學生號碼，具備輪盤隨機滾動動畫。\n4. 【聯絡簿與作業板】：提供富文本輸入區，方便大螢幕投影今日聯絡簿功課與攜帶物品清單。\n5. 【每日正向彩虹卡】：點擊隨機抽取一張教師正向激勵卡片，並顯示一段溫暖的啟發小語。\n【介面規範】：色彩清爽童趣、自適應電子白板與平板全螢幕觸控瀏覽。」"}, {"label": "進階／延伸提示詞（原 #259）", "text": "「請使用 Gemini Canvas 模式為我撰寫一個單頁式 HTML/JS『國小班級每日聯絡簿與親師管家』互動網頁：\n【功能規範】：\n1. 左側控制台：包含今日日期、回條用具勾選按鈕、作業手動輸入框、自訂項目新增欄位與班級導師設定。\n2. 右側黑板展示區：點擊『智能轉譯』後，將內容以經典深綠色黑板搭配手寫粉筆質感排版，支援一鍵全螢幕投影。\n3. 班群通告產生器：在下方設置 3 個按鈕，分別將聯絡簿內容自動轉換為『溫暖細緻貼心風』、『簡明俐落風』與『活潑親合同心風』三種 LINE 訊息格式，並提供『一鍵複製』按鈕。」"}], "pitfalls": ["* 在 Canvas 中進行多次微調時，務必在同一個對話串中下達修改指令，切勿開新對話，才能維持整個 Web App 程式碼變數架構與功能的延續性。\n* 音效功能必須指定使用瀏覽器內建的 Web Audio API 合成頻率聲音，切忌引用外部 MP3 網址，以免因學校校園網路防火牆阻擋音訊資源而變成靜音。", "在網頁中切換班級設定（如修改為五年一班王老師）後，務必點擊「儲存並鎖定」按鈕，避免重新整理網頁後設定值重設為預設值。", "使用學校教育版帳號時，部分瀏覽器可能會阻擋剪貼簿存取權限；初次使用「一鍵複製」按鈕時請允許瀏覽器存取剪貼簿，以確保順利貼入 LINE。", "透過 Canvas 生成供學生課堂使用的網頁工具，功能邏輯必須是「純前端靜態運作」（如計時、固定題庫解析、抽籤），絕對不可要求學生端再次呼叫外部 Gemini API，否則會因 API 權限 or 高額費用導致工具無法於學生平板正常運作。"], "urls": ["https://www.youtube.com/watch?v=CFdj4VizYhM", "https://www.youtube.com/watch?v=PIq8adXCBb0", "https://www.youtube.com/watch?v=IhR9TARkv9g", "https://www.youtube.com/watch?v=VDeKl06t5jQ"]}, {"id": 34, "title": "Canvas 一鍵生成教學簡報、匯出 Google Slides 與局部無損微調", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.3 Canvas 簡報、圖表與教育帳號派發破解", "platform": "Gemini Canvas", "needs": ["簡報與視覺圖表"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "免程式做網頁", "一鍵匯出表單／簡報／Word"], "orig_nums": [31, 57, 162, 208], "steps": ["開啟 Gemini 網頁版，點選功能選單切換至 Canvas 模式（建議選取 Pro 模型）。", "輸入學科單元主題、教學目標與受眾（國小/國中學童），點擊送出。", "AI 自動在 Canvas 視窗中進行章節邏輯規劃、概念文字整理與插圖繪製，約一分鐘內產出 10～15 頁結構完整的教學簡報。", "點擊簡報右上角的「匯出成簡報」按鈕，系統將無縫將投影片內容直接轉存為一份全新的 Google Slides（Google 簡報），方便教師投影或後續彈性增修。", "傳統 AI 簡報工具在修改投影片時，常因教師提出一處小修改而將整套簡報重新全部生成，導致原本滿意的其他頁面版型遭到破壞。", "畫面分為左右兩側：左側為對話區域，右側為即時渲染的 Google 簡報預覽，每張投影片文字與圖形皆為原生可編輯物件。"], "prompts": [{"label": "核心提示詞模板", "text": "「請在 Canvas 模式下為我製作一份國小/國中[科目與單元名稱]的課堂教學簡報：\n1. 簡報長度約 10～12 頁，風格生動清晰、層次分明，適合課堂投影解說。\n2. 每頁需包含：醒目標題、核心觀念條列（字數適中、避免大段文字）、重點標註與建議的概念圖示說明。\n3. 涵蓋引起動機、核心概念講解、生活應用實例與課堂總結複習。」"}, {"label": "進階／延伸提示詞（原 #208）", "text": "「請在 Gemini Canvas 模式下，依據我提供的教學資料規劃一套 8 頁的 Google 簡報：\n【局部微調指令範例】：\n請保持其他投影片完全不變，僅針對右側預覽中的第 4 頁簡報進行修改：\n1. 將投影片副標題修改為『國中小課堂實踐三大指標』。\n2. 將內文第二點的說明文字精簡在 20 字以內，並強調『免登入即時互動』。\n3. 全程維持台灣教育部標準繁體中文用語。」"}], "pitfalls": ["初次生成簡報建議使用 Pro 模型以確保內容深度，但後續若要微調文字或排版，建議切換為 Flash 模型，運算速度較快且不會延遲。", "匯出至 Google Slides 後，需檢查特殊專有名詞與排版邊界，避免少數中文文字框因字級設定過大而溢出畫面。", "在下達修改指令時，務必清楚指明「第幾頁」或引用特定的標題字眼，若下達模糊的指示（如「把字改少一點」），AI 可能會誤觸全域修改而影響整份簡報的排版。", "匯出至 Google 簡報後，偶爾會有少數中文字型因跨平台預設字體差異而產生行距微幅偏移，投影前教師宜快速瀏覽一次字框邊界。"], "urls": ["https://www.youtube.com/watch?v=SqwThP-XH3U", "https://www.youtube.com/watch?v=BWwqmfDbMrc", "https://www.youtube.com/watch?v=Bk9kjfHMylk", "https://www.youtube.com/watch?v=CFdj4VizYhM"]}, {"id": 35, "title": "Canvas 課堂問卷／評量數據秒變視覺化 PNG 資訊圖卡", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.3 Canvas 簡報、圖表與教育帳號派發破解", "platform": "Gemini Canvas", "needs": ["出題評量", "簡報與視覺圖表"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [183], "steps": ["教師在課後常收集了大量班級學期問卷、小組互評或平時測驗數據，條列文字與數字在投影報告時往往枯燥難懂。", "在 Gemini 中貼上課堂數據文本（或上傳試算表/文字檔），並點擊右上角切換至「Canvas 模式」。", "下達指令要求 AI 深度解析該批數據的分布比重、趨勢特徵與關鍵指標，並在右側即時渲染為直觀的資訊圖表（Infographic）。", "透過 Canvas 互動編輯介面，教師可在對話框進一步微調：「請將長條圖改為比例圓餅圖」、「凸顯最需要加強的題型項目」。", "在對話中直接指示 AI「請將此圖表生成為高清 PNG 圖片」，Gemini 立即輸出圖檔供教師一鍵下載，方便插入學習歷程檔案或班親會簡報中分享。"], "prompts": [{"label": "核心提示詞模板", "text": "「請在 Gemini Canvas 模式下分析以下這份國中班級平時測驗與學習態度問卷數據：\n[貼上各題答對率與學生回饋百分比數據]\n【輸出需求】：\n1. 分析各單元答對率的高低分布，找出全班前 3 大共同迷思單元。\n2. 在右側建立一份色彩鮮明、層次分明的『班級學力診斷資訊圖表』。\n3. 在對話中提供一個一鍵下載 PNG 高清圖檔的按鈕，方便我直接存檔並插入班級成果報告。」"}], "pitfalls": ["在 Canvas 中調整圖表樣式時，若頻繁開啟新對話串，AI 會遺失先前的數據上下文；所有對圖表顏色、比例與說明的微調，務必在同一個對話串內持續下達。", "原始數據若包含學生個人姓名或座號，上傳前應先去識別化，僅保留班級整體統計百分比或代號，落實校園資安個資保護。"], "urls": ["https://www.youtube.com/watch?v=4n8jswc2pAI"]}, {"id": 36, "title": "破解教育版 Canvas 分享限制：HTML 離線封裝、Google Sites 嵌入與成績紀錄", "cat": "三、Gemini Canvas（免程式碼互動網頁、遊戲與簡報）", "sub": "3.3 Canvas 簡報、圖表與教育帳號派發破解", "platform": "Gemini Canvas", "needs": ["互動遊戲網頁"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學", "親師溝通"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [62, 78, 138, 151, 273, 277, 329], "steps": ["中小學師生使用學校提供的 Google Workspace 教育版帳號（edu 網域）時，常因教育網管安全政策限制，無法直接點擊「Share/公開分享網址」將 Canvas 生成的互動網頁發布給其他同學或家長。", "林智傑老師研發之「記事本離線封裝」實務解方：\n- 於 Gemini Canvas 右側代碼視窗點擊「複製內容（Copy Code）」，完整截取 HTML/CSS/JS 代碼。\n- 在電腦中開啟「記事本（Notepad）」，貼上代碼。\n- 點選「另存新檔」，存檔類型選擇「所有檔案 (*.*)」，檔名結尾強制加上 .html（如 game.html），編碼選擇 UTF-8。", "零網路依賴離線分發：存出的 .html 檔案雙擊即可在任何離線電腦瀏覽器（Chrome、Edge）中直接執行，教師可存入隨身碟在無網路環境的專科教室順暢教學，亦可將檔案上傳至 Google Classroom 供學生直接下載回家自學。", "Google 協作平台（Google Sites）免伺服器直派法：若需線上常態展示，教師可開啟學校 Google Sites 協作平台，點選「嵌入」->「嵌入代碼」，將 Canvas 程式碼整段貼入發布，立即獲得免外部主機託管的班級專屬線上互動教材庫。", "Gemini Canvas 原生生成的互動網頁僅能在前端單機運作，預設無法記錄全班學生的作答歷程與分數。", "開啟具備後端試算表支援的教育開發平台（如 Canva AI Code 或類似網頁工具），點擊「程式碼」並貼上剛才複製的 Canvas 代碼。"], "prompts": [{"label": "核心提示詞模板", "text": "「【生成免伺服器單檔 HTML 提示詞規範】：\n請在 Canvas 中為我撰寫一份教學網頁程式碼，並滿足單檔離線執行標準：\n1. 嚴格將所有 HTML 標籤、CSS 樣式（包含在 \\<style> 標籤內）與 JavaScript 腳本（包含在 \\<script> 標籤內）完全整合在『單一 .html 檔案』中。\n2. 嚴禁引用任何需對外連網的外部 CDN 函式庫或遠端圖片圖床，所有圖示以 SVG 代碼內嵌，確保在完全斷網環境下依然能流暢運行。\n3. 程式碼末尾附帶簡要的記事本儲存與副檔名命名說明。」"}, {"label": "進階／延伸提示詞（原 #78）", "text": "「請保留這段由 Gemini Canvas 產出的互動測驗遊戲完整前端畫面與動畫邏輯，並為我升級資料串接功能：\n1. 在遊戲首頁加入一個『學生姓名與座號輸入框』，未填寫者無法點擊開始遊戲。\n2. 當學生完成全部題目後，自動將【學生姓名、座號、作答總分、各題正誤紀錄與交卷時間戳記】即時發送並儲存至綁定的試算表後台。\n3. 遊戲結束畫面顯示學生個人總成績，並提示『成績已成功上傳給老師』。」"}], "pitfalls": ["在記事本儲存時，若存檔類型未選「所有檔案」且檔名未加 .html，Windows 會預設儲存為 game.html.txt，導致點開時只會看到純文字代碼而非網頁；此為教師與學生最常踩到的經典操作坑。", "嵌入 Google 協作平台時，需注意部分校園網域若開啟嚴格的「腳本沙盒限制」，可能導致特定彈跳視窗被阻擋；程式碼中應避免使用 window.alert()，改採網頁內部 HTML 原生 Modal 彈窗呈現。", "在發布具備後台紀錄的網頁連結時，網址的子路徑（Subpath）建議設定為具體的班級或單元代碼（如 601-math-unit1），而主網址保持固定，避免頻繁更動網域導致學生無法連線。", "若無需長期追蹤學生個別分數，建議直接使用 Gemini Canvas 內建的「Share with Classroom」即可；只有在需要進行正式平時成績登記或診斷學習成效時，才需透過轉移代碼串接後端試算表。"], "urls": ["https://www.youtube.com/watch?v=yGcMKmZqdpk", "https://www.youtube.com/watch?v=vvBAoBvzTvk", "https://www.youtube.com/watch?v=IhR9TARkv9g", "https://www.youtube.com/watch?v=ooM5tvrokEg"]}, {"id": 37, "title": "Classroom Gemini 備課全覽與「中文教材語系卡頓」破解工作流", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.1 備課教案與差異化教學助教", "platform": "Google Classroom", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [38, 87, 268], "steps": ["中小學教師使用 Google Classroom 管理班級時，常需跨平台切換文書軟體撰寫教案、搜尋開場破冰素材與手動輸入測驗題目，備課流程高度破碎。", "開啟 Google Classroom 最新整合的「Gemini AI 神燈助教」側邊面板，直接調用內建的三大黃金備課模組：\n- Lesson Plan（課程計畫大綱）：輸入學科領域與教學目標，秒級生成包含引起動機、發展活動與總結評量的完整課堂時間表。\n- Hook（課堂情境誘因）：專門針對新單元生成具備懸念、問題情境或生活爭議的引導故事，牢牢抓住學童注意力。\n- Quiz（評量測驗命製）：依據課程大綱自動萃取核心知識點，生成具備標準答案與詳解的隨堂診斷題目。", "避免自動計分盲區的題型策略：在生成測驗時，優先選擇「選擇題（Multiple Choice）」與「是非題（True/False）」，避免使用開放式長簡答題，確保後續電腦能 100% 精準自動計分。", "語言與在地化即時修訂：Gemini 支援多語言材料輸入，餵入中文教材即可生成流暢繁中題幹（如台灣地理玉山地形判讀），教師可直接在側邊欄進行即時微調。", "當國中小非英語科（如國文、社會、自然科）教師使用 Google Classroom 內建之 Gemini Education 工具時，若直接上傳大篇幅繁體中文教材 PDF，系統常因語系尚未全面在地化而陷入無限旋轉，並彈出「We are still learning...」的預設報錯。", "解決策略第一步（資料精粹）：切勿直接上傳數十頁的課本 PDF，先將中文教材貼入一般版 Gemini，下達指令：「請幫我提取本課的核心教學重點大綱與關鍵詞（條列式摘要）」。"], "prompts": [{"label": "核心提示詞模板", "text": "「【Gemini in Google Classroom 備課指令範例】：\n請為國中八年級地理科『台灣地形與生活分布』單元，一鍵規劃三大核心教學模組：\n1. Hook 引起動機：設計一個 3 分鐘的生活化懸念情境（如玉山氣溫與平原氣候差異之旅遊裝備困惑）。\n2. Lesson Plan 課程大綱：產出 45 分鐘包含師生問答與分組討論的教學流程。\n3. Quiz 形成性測驗：產出 5 題單選題，題幹需切合台灣地理生活實例，並標註正確解答與解析。」"}, {"label": "進階／延伸提示詞（原 #87）", "text": "「請分析我提供的台灣 12 年國教國中[科目]單元教材內容：\n1. 濾除課文中無關的冗長描述，精準提煉出 4 個核心學習重點與教學關鍵詞。\n2. 將上述重點整理為『中英概念對齊雙語摘要』（包含繁體中文重點與對應之英語學科術語）。\n3. 篇幅精簡於 500 字以內，以便我後續直接貼入 Google Classroom AI 工具中順暢生成測驗卷與教案。」"}], "pitfalls": ["在 Google Classroom 中若命製包含長篇簡答題的測驗，系統無法進行自動批改，教師仍需逐一手動閱卷給分；為發揮數位評量即時回饋的最大效益，形成性平時測驗應以選擇題與是非題為主。", "Google 內建翻譯與在地化名詞偶爾會出現語意微幅落差（如將 Export 翻譯為非慣用語）；教師在生成內容後務必快速校對一次台灣教育部標準地理與學科專有名詞。", "許多教師在遭遇「We are still learning」報錯時誤以為工具無法支援中文學科而放棄；事實上只要透過「先提煉大綱、縮短文本篇幅」即可完全規避系統限制。", "利用瀏覽器翻譯檢視英文介面時，部分專業術語（如 Google Drive 被直譯為駕駛、Saved 被直譯為存錢）可能出現語意偏差，教師需辨識其對應的真實功能按鈕。"], "urls": ["https://www.youtube.com/watch?v=Da7dT3TeOrI", "https://www.youtube.com/watch?v=_zh-7-2XBuE", "https://www.youtube.com/watch?v=pE-gheiIEaA"]}, {"id": 38, "title": "Classroom「Lesson Plan」5E 探究教案生成（含班級脈絡約束與 UDL 鷹架）", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.1 備課教案與差異化教學助教", "platform": "Google Classroom", "needs": ["備課教案", "班級經營與親師"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [65, 101, 102, 111, 141], "steps": ["登入 Google Workspace for Education 帳號，將個人介面語言切換為 English（英文），並確認網域帳號年齡設為 18 歲以上，於 Google Classroom 介面中喚出 Gemini Education 工具選單。", "點選第一項功能「Outline a lesson plan（生成教案大綱）」，選定任教學年（如國中七至九年級或國小高年級），並在教案模板中選取「5E 教學模式（Engage 參與、Explore 探索、Explain 解釋、Elaborate 延伸、Evaluate 評量）」。", "填入教學主題與對應之課程綱要指標（Topic and standards），並點擊「Upload from Drive」直接從 Google 雲端硬碟掛載單元課文、閱讀文章或章節講義。", "系統首先依據文本自動生成條列式「學習目標（Learning Objectives - Students will be able to...）」，教師可手動增刪或編輯目標；確認後輸入班級人數與程度特徵（如英語學習者 ELL），點擊生成完整教案。", "檢視 AI 輸出的教案大綱，內容自動包含「常見學生迷思概念（Common Misconceptions）」與標註預估時間的 5E 各階段教學流程，並可點擊右上角「匯出（Export）」一鍵轉存為 Google 文件（Google Docs）進行微調。", "設定目標學年（例如：國中六年級 Grade 6）與學科主題（例如：資訊科技史上的關鍵先驅者 Key people in the history of computer science）。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位熟稔 12 年國教的教案設計專家。請參考我上傳的這份單元課文文本，為國中[年級/科目]設計一份『5E 探究式教學教案大綱』：\n1. 明確列出 3 項具體可檢驗的學生學習目標（Students will be able to...）。\n2. 點出學生在初學此文本時最常出現的 2 個『常見迷思概念（Common Misconceptions）』。\n3. 依據 5E 架構（參與 Engage、探索 Explore、解釋 Explain、延伸 Elaborate、評量 Evaluate）設計 45 分鐘課堂流程，各階段需標註具體活動與分鐘數。\n4. 產出後請整理為清晰格式，以便匯出為 Google 文件。」"}, {"label": "進階／延伸提示詞（原 #101）", "text": "「你是一位精通資訊科技教育與 12 年國教課綱的教案設計專家。請為國中[六年級/科目]設計一份『45 分鐘課堂教學教案大綱』：\n【單元主題】：電腦科學歷史先驅人物與數位時代演進。\n【班級學生與情境約束】：\n1. 班級規模約 20 人，包含部分英語學習者（EAL/ELL），需要更多視覺圖文輔助。\n2. 學校電腦教室配備 Windows PC 與 Mac 雙系統，並具備互動式電子白板。\n【輸出內容】：需包含核心教學目標、先備材料清單、3 個學生常見迷思概念與對應破解策略、分階段活動流程（準備/發展/總結）與評量出門證（Exit Ticket）。」"}], "pitfalls": ["若 Google 帳號介面語言為繁體中文，Google Classroom 目前可能無法正常顯現 Gemini Education 工具圖示；必須先將 Google 帳號首選語言切換為「English（United States）」，工具選單才會完整呈現。", "上傳單元教材時，若僅填寫主題而未掛載具體課文檔案，AI 生成的教案內容會流於籠統泛稱；強烈建議直接利用「Upload from Drive」掛載完整文本，生成的學習目標與迷思分析才會精準貼合教材。", "若跳過「Describe your class」欄位而直接生成，AI 產出的教案往往假設所有學生皆具備相同先備能力且硬體無限，導致課堂上缺乏雙語鷹架或軟硬體不相容而無法落地執行。", "在學習目標設定時，AI 預設生成的目標可能過於寬鬆（如僅要求認識 1～2 個概念），教師務必在生成前親自檢核並提高標準，確保教案符合教學進度深度。"], "urls": ["https://www.youtube.com/watch?v=2aY60g8xHvc", "https://www.youtube.com/watch?v=-CUhft6HeKE", "https://www.youtube.com/watch?v=_zh-7-2XBuE"]}, {"id": 39, "title": "Classroom「Create Compelling Hook」課堂破冰與引起動機活動提案", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.1 備課教案與差異化教學助教", "platform": "Google Classroom", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [66, 70, 112, 143], "steps": ["在 Google Classroom 的 Gemini Education 工具列中，點選第 4 項功能「Craft a compelling hook（打造引人入勝的引起動機活動）」。", "輸入教學對象年級（例如：國中七年級 Grade 7），並在「Topic and standards」填入該單元學科範疇與探究重點（例如：國文科小說主題探討與人物性格發展）。", "可選擇點擊「Upload from Drive」從 Google 雲端硬碟掛載單元教材文本（如《Information Please》短篇小說），讓引起動機活動能緊扣文本核心隱喻。", "勾選引起動機活動的設計維度（系統支援四大向度）：激發好奇心（Spark curiosity）、個人生活連結（Personal connection）、故事角色扮演（Storytelling and role playing）、引導深思提問（Thought-provoking questions），亦可自訂特殊活動條件。", "點擊生成後，AI 針對選定之向度各產出 2 種具體、富創意的課堂活動提案（例如：讓教師錄製一段神秘留言語音供學生推測破案、生活經驗投射討論等），教師可挑選最適方案一鍵全數匯出至 Google 文件，作為學年共備與教學教案之開場指引。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位擅長遊戲化與素養導向教學的國中小備課顧問。請根據我提供的單元課文文本[單元名稱]：\n請為國中[七年級]學生規劃 3 個能在課堂前 5 分鐘迅速引發專注力的『引起動機（Hook）活動提案』：\n1. 【好奇懸念型】：利用神祕音訊、不完整線索或生活道具進行破案推理。\n2. 【生活經驗投射型】：連結國中生日常煩惱或同儕人際經驗進行情感共鳴。\n3. 【角色扮演思辨型】：設定一個兩難困境，讓學生代入課文主角視角進行即時抉擇。\n各提案需清楚說明：所需教具材料、教師引導台詞與預估進行時間（3～5 分鐘）。」"}], "pitfalls": ["該功能單次固定生成約 6 個活動提案，若勾選過多維度，AI 會自動平均分散各項數量；建議每次備課鎖定 2～3 個最符合學生特質的向度勾選，產出的活動深度最佳。", "「引起動機」旨在激發學習興趣與建立先備經驗，實務操作時切忌超時；若活動設計包含錄音播放或分組討論，課堂執行務必嚴格限制在 5 分鐘內，避免影響後續主教材進度。", "AI 推薦的相關影片資源雖然方便，但教師在課堂播放前務必親自點擊預覽全片長度與內容適齡性，避免影片中含有非教學雜訊或廣告。", "引起動機（Hook）時間不宜過長，課堂實實施時應控制在 3～5 分鐘內，避免喧賓奪主壓縮後續核心教學與發展活動時間。"], "urls": ["https://www.youtube.com/watch?v=AGguvtJsBZk", "https://www.youtube.com/watch?v=2aY60g8xHvc", "https://www.youtube.com/watch?v=_zh-7-2XBuE"]}, {"id": 40, "title": "Classroom「Relevel text」分級閱讀教材改寫（鎖定保留核心詞彙）", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.1 備課教案與差異化教學助教", "platform": "Google Classroom", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "一鍵匯出表單／簡報／Word"], "orig_nums": [69], "steps": ["登入 Google Workspace for Education 帳號，開啟 Google Classroom 點擊側邊欄 Gemini Education 工具，選取第 3 項功能「Relevel text（調整文章難度）」。", "將欲改寫的英文或國語文課文、課外閱讀篇章文字複製並貼入文字輸入框（注意系統具備單次上限 9,000 字元限制）。", "設定目標學齡「Set target grade」（例如：將原本高中或成人程度的科普或文學長文，調降為適合國小五年級 Grade 5 或國中七年級學童閱讀）。", "在「Keywords to keep in the generated text」欄位中，輸入本課必須讓學生學會的核心學術單字或關鍵概念（例如：polish、fascination、perplexity 等，以逗號或空格分隔新增標籤），強制約束 AI 在降級改寫時絕對不可抽換這些關鍵字。", "點擊生成後，系統以雙欄並列（Side-by-side）對照畫面呈現：原文字詞若經簡化調整會以綠色底線高亮標示，而被強制保留的核心關鍵字則以虛線醒目標註；確認無誤後可一鍵匯出為 Google 文件，或直接加入 Google Classroom 作為分組差異化閱讀作業。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位英語/語文差異化教學與分級閱讀專家。請參考我貼上的這段閱讀文本：\n【改寫目標】：將整體文章難度、句型結構與閱讀負荷，精確調降至適合台灣國小五年級（Grade 5）學生的閱讀理解水準。\n【核心關鍵字鎖定】：在改寫過程中，以下核心目標單字/詞彙必須完整保留於句子中，絕對不可被簡化或替換：[填入指定單字，如 fascination, perplexity]。\n【輸出規格】：\n1. 提供改寫後的流暢短文。\n2. 條列說明你將哪些複雜長句或冷門字詞進行了何種具體簡化，並標註被保留的核心詞彙。」"}], "pitfalls": ["「Relevel text」功能不支援直接從 Google Drive 掛載檔案，必須以純文字複製貼上，且單次貼入文字有 9,000 字元上限；若文章篇幅過長超出上限，需先手動截取章節分段處理。", "若未在「Keywords to keep」設定中預先填入欲教學的目標單字，AI 會為了降低難度而將所有進階詞彙全數替換為淺顯幼童單字，導致失去教學評量與擴充詞彙的初衷。"], "urls": ["https://www.youtube.com/watch?v=AGguvtJsBZk"]}, {"id": 41, "title": "Classroom「Translate text」雙語／新住民多語言平行對照教材翻譯", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.1 備課教案與差異化教學助教", "platform": "Google Classroom", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課堂互動", "親師溝通"], "formats": ["直接複製提示詞", "一鍵匯出表單／簡報／Word"], "orig_nums": [80], "steps": ["登入 Google Workspace for Education 帳號，進入 Google Classroom 點擊側邊欄 Gemini Education 工具，選取第 7 項功能「Translate text（翻譯文本）」。", "設定欲翻譯的目標語言：在支援的語言清單中，直接同時勾選多種語言（例如同時勾選「繁體中文 Traditional Chinese」與「西班牙文 Spanish」或東南亞語系，無需分次個別執行）。", "輸入教材文本：將需進行雙語教學的短篇故事、科普課文或校園親師通知複製貼入輸入框；特別注意篇幅控制，單次建議輸入 2～3 個段落，避免長篇大論導致超出模型即時翻譯負荷。", "點擊「Translate」後，系統在右側視窗生成原文字段，並提供多語言切換按鈕，教師可點擊不同語言即時對照預覽譯文品質。", "點選「Export to Google Docs」或「Add to class」，系統將自動在 Google 文件中排版為結構清晰的「平行對照表格」（左欄為原文，右側各欄分別為對應語言譯文），一鍵派發至 Google Classroom 供雙語課堂、新住民學童或外籍家長閱讀。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位精通跨國雙語教育與教材編譯的專家。請參考我貼上的這段英文課堂閱讀教材：\n【任務目標】：請同時將文本精準翻譯為『台灣繁體中文』與『西班牙文（Spanish）』。\n【排版格式規範】：\n請嚴格使用 Markdown 平行對照表格呈現：\n\\| 英文原文段落 \\| 繁體中文譯文（符合台灣中小學教學語境） \\| 西班牙文譯文（適合初學者之規範語法） \\|\n各段落需分列對齊，確保學生在對照閱讀時能一目了然。」"}], "pitfalls": ["在 Google Classroom 內建的「Translate text」視窗中，若一次性貼上超過數千字的大篇幅長文，系統容易中斷並跳出「We are still learning...」的預設報錯；實務操作時務必將長文分切為 2～3 個核心段落分批翻譯。", "匯出至 Google 文件時，系統自動產生的標題通常包含完整原文段落而顯得過於冗長；教師在指派給學生前，建議手動將文件標題簡化為單元名稱（如「五年級英語雙語對照閱讀材料」），提升學生端閱讀與歸檔便利性。"], "urls": ["https://www.youtube.com/watch?v=JC9KGlnb518"]}, {"id": 42, "title": "Classroom「Tackle a common misconception」破解學科常見迷思概念", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.1 備課教案與差異化教學助教", "platform": "Google Classroom", "needs": ["學生自學與補救"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [85], "steps": ["登入 Google Workspace for Education 帳號，開啟 Google Classroom 點擊側邊欄 Gemini Education 工具，切換至備課分類，點選「Tackle a common misconception（破解常見迷思概念）」。", "設定目標學年（例如：國中七年級 Grade 7 或國小高年級），並在學科主題欄位輸入學生最容易卡關的教學概念（例如：國一英語「B 動詞與助動詞 do/does 的用法混淆」、國三英語「現在完成式與被動語態」、或社會科「台地與高原的地形特徵差異」）。", "可選填點擊「Upload from Drive」掛載單元課本或練習題檔案，讓 AI 精準鎖定教材範圍內的學生認知盲點。", "點擊生成後，AI 自動條列出學生的「核心誤解根源（Root Cause）」、診斷性課堂提問問句（Diagnostic Questions），以及 3 階段循序漸進的化解引導活動（包含生活情境比喻與對比練習）。", "教師可點選一鍵「Export to Google Docs」，將迷思剖析與提問清單匯入個人備課筆記，或轉化為課堂即時檢測的 Exit Ticket（出門證）。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位精通 12 年國教國中小學科教學的診斷專家。針對國中[七年級]學生在學習[單元主題，例如：一元一次方程式移項法則/英語助動詞]時：\n1. 具體剖析學生在該概念中最常出現的 2 個『底層思維迷思與卡點』（說明學生為什麼會這樣想）。\n2. 設計 2 道能迅速檢驗學生是否陷入該迷思的『課堂診斷性提問（含選項與誘答心理分析）』。\n3. 提供一套 5 分鐘內能在課堂實施的『破除迷思引導策略』（運用生活化比喻與具具象化步驟）。」"}], "pitfalls": ["輸入學科主題時，若僅填寫過於廣泛的單元名稱（如「英語文法」或「台灣地形」），AI 給出的迷思分析會過於籠統；建議精準指明具體的「卡點概念」（如「平原與盆地的等高線判讀混淆」），診斷深度最佳。", "課堂實施迷思提問時，切忌在學生答錯時立即公布標準答案，應透過 AI 建議的引導問句促使學生進行同儕討論與自我反思，才能達到概念轉變的成效。"], "urls": ["https://www.youtube.com/watch?v=_zh-7-2XBuE"]}, {"id": 43, "title": "Classroom「Choice Board」自主學習任務板與 PBL 專案企劃直派", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.1 備課教案與差異化教學助教", "platform": "Google Classroom", "needs": ["備課教案", "行政公文與研究"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [71, 72, 91, 97, 103], "steps": ["進入 Google Classroom 點擊側邊欄 Gemini 工具，選取教學教材分類下的「Build a choice board（建立自主學習任務選擇板）」模組。", "設定目標學年（例如：國小五年級 Grade 5）與單元探究主題（例如：美國獨立革命、或台灣歷史文化變遷），可選填點擊「Upload from Drive」載入單元教材文獻。", "點擊生成學習目標後，系統自動在畫面上構建出一個包含 8～9 個網格任務瓦片（Tiles）的「自主選擇任務板（Choice Board）」。", "各個任務瓦片皆標註了不同的預估完成時間（如 20 分鐘、45 分鐘）、所需學具材料，以及多元智能表現形式（如：繪製歷史地圖、編寫人物訪談短劇、製作論證海報、撰寫歷史角色日記）。", "教師審視任務無誤後，不點選匯出 Docs，而是直接點擊「Add to class（新增至課程）」➔ 選取目標班級 ➔ 建立為正式作業（Assignment），並在權限下拉選單中勾選「為每位學生建立副本（Make a copy for each student）」；學生登入 Classroom 即可在個人任務板上自主勾選並提交成果，達成 100% 適性化彈性自主學習。", "登入 Google Classroom 開啟 Gemini Education 面板，選取第 10 項功能「Brainstorm project ideas（腦力激盪專案企劃）」。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位精通多元智能與適性化教學的國中小課程設計顧問。請為國小五年級[社會/自然/語文]單元[單元名稱]：\n設計一份『素養導向九宮格自主學習任務板（Choice Board）』：\n1. 包含 9 個不同型態的自主探究任務（涵蓋語文表達、視覺繪圖、動手實驗、邏輯歸納與口語提報）。\n2. 每個任務卡片需註明：任務名稱、挑戰說明、預估耗時（15～45 分鐘）與所需參考資源。\n3. 規定學生可自由選擇『連成一條線（3 個任務）』或累積滿特定積分即完成單元評量。\n4. 請以清楚的表格排版呈現，便於直接派發為 Google Classroom 自主學習作業。」"}, {"label": "進階／延伸提示詞（原 #71）", "text": "「你是一位 12 年國教專案式學習（PBL）設計專家。請參考我上傳的單元課文與教材：\n為國中九年級學生設計一套能深化閱讀理解與跨領域表達的『素養導向專案學習企劃（Project-Based Learning）』：\n1. 【真實情境錨定】：將課文議題轉化為學生在生活或社區中可能面對的真實世界情境（Real-world context）。\n2. 【合作模式】：規劃為 4 人異質小組合作，並定義清楚的組內角色任務分工。\n3. 【具體任務歷程】：包含階段性探究問題、資料蒐集步驟與期末公開發表成果產出品形式（如專案提報書、展覽海報或數位播客）。\n4. 【評量規準】：附上學生小組自評與同儕互評檢核指標。」"}], "pitfalls": ["AI 生成 Choice Board 時，部分任務的預估時間可能過長（如長達 90 分鐘的大型專案），教師在 Classroom 派發前務必檢視各任務瓦片，可手動刪除或簡化超時任務，避免超出課堂或回家作業合理負擔。", "派發至 Google Classroom 時，若未將文件權限改選為「為每位學生建立副本」，預設可能為「學生僅能查看」，導致學生無法在個人任務板上打勾標記或填寫作答成果。」", "在主題描述欄若僅輸入抽象關鍵字（如「閱讀專案」）而未具體寫出數字「3 project ideas」，系統預設往往只會保守產出單一專案企劃；若需要多個方案供學年挑選，必須明確在提示欄加註數量詞。", "若上傳了較複雜的背景文本，AI 有時會將任務由「教師引導之專案企劃」轉變為「要求學生自己發想專案提案（Project proposal）」，教師需審視產出內容是否符合班級自主學習程度，適度給予結構化鷹架。"], "urls": ["https://www.youtube.com/watch?v=cwp1yz_hB5I", "https://www.youtube.com/watch?v=AoLTa8KddkI", "https://www.youtube.com/watch?v=YbJvRIiPhv0", "https://www.youtube.com/watch?v=-CUhft6HeKE"]}, {"id": 44, "title": "Classroom「Quiz」文本出題、一鍵轉 Google 表單自動計分與作業派發", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.2 測驗、評分量表與班級直派整合", "platform": "Google Classroom", "needs": ["出題評量"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [67, 68, 142, 269], "steps": ["進入 Google Classroom 點擊 Gemini Education 工具選單，選擇第 12 項功能「Generate text-dependent questions（依據文本出題）」。", "設定測驗年級與題目數量（課堂隨堂練習建議設定為 3～5 題，上限為 15 題，避免題量過多壓縮課堂檢討時間）。", "勾選題目類型：若後續需要 Google 表單自動批改，務必勾選「選擇題（Multiple choice）」與「簡答題（Short response）」，排除需要人工逐一批閱的開放式申論題（Open-ended / Extended response）。", "勾選或手動輸入閱讀理解考點與認知維度（例如：Inference 推論理解、Author's purpose 作者寫作意圖、Theme 文章主旨探究）。", "點擊「Upload from Drive」直接載入雲端硬碟中的課文（支援 Google 文件、PDF、簡報，單篇文本上限達 13 萬字），或直接在對話框貼上長文，點擊生成精準對齊文本細節的隨堂測驗題與標準答案。", "傳統出題後若要製成線上測驗卷，教師往往需手動開啟 Google 表單，逐題複製貼上題目、四個選項並手動勾選正解與設定配分，重複性機械操作繁雜耗時。"], "prompts": [{"label": "核心提示詞模板", "text": "「請依據我提供的這份課文文本（長文見附件），為國小/國中學生設計一份『文本依賴型（Text-dependent）隨堂測驗卷』：\n【題量與題型】：共 5 題，包含 3 題單選題與 2 題簡答題（嚴禁開放式申論題，以利線上表單自動評分）。\n【測驗重點】：聚焦於學生的『文章推論理解（Inference）』與『作者寫作目的（Author's Purpose）』。\n【輸出規格】：每題需附上正確答案、題目在課文中的具體依據段落，以及簡短解析。」"}, {"label": "進階／延伸提示詞（原 #269）", "text": "「請將剛才確認的 5 道自然科學單選題，轉換為標準測驗表單格式並匯出：\n1. 設定為 Google 表單自動計分測驗卷，每題配分 20 分，總分 100 分。\n2. 正確答案自動綁定，並在學生答錯時自動顯示解析說明。\n3. 支援一鍵直派至 Google Classroom 班級課堂作業。」"}], "pitfalls": ["若題型勾選時漏掉限制，AI 預設可能會混入「開放式申論題（Open-ended）」，此類題型匯出至 Google 表單後系統無法自動比對給分，教師必須手動改卷；若追求全自動批改，務必嚴格限定為選擇題與短答題。", "上傳長篇教材檔案後，文字貼上欄位會自動被檔案覆蓋，兩者採二選一機制；若有段落節錄需求，建議預先在雲端硬碟建立單一純文字或 PDF 文件再行載入。", "點擊匯出至 Google 表單後，建議教師先點開表單確認「測驗（Quiz）」開關是否已預設啟用，以及每題的預設配分是否均等（如 5 題各 20 分），避免發布後發現未設定分數。", "派發作業至班級時，若未設定截止日期，部分學生可能會拖延繳交；建議在 Google Classroom 介面中設定明確的「課堂結束時限」，以確保能於當堂課即時檢視全班成績統計分佈。"], "urls": ["https://www.youtube.com/watch?v=slt8uPfjoNA", "https://www.youtube.com/watch?v=Da7dT3TeOrI", "https://www.youtube.com/watch?v=_zh-7-2XBuE"]}, {"id": 45, "title": "Classroom「Create Rubric」四階評分量表與試算表匯入綁定", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.2 測驗、評分量表與班級直派整合", "platform": "Google Classroom", "needs": ["出題評量"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [73, 83, 84, 113], "steps": ["登入 Google Workspace for Education 帳號，開啟 Google Classroom 點擊側邊欄 Gemini Education 工具，切換至「評量（Assessments）」分類，點選「Create a rubric（建立評量規準）」。", "設定目標學年（例如：國中七年級 Grade 7）與表現等級層級數（Performance levels，通常設定為 4 個表現級距：優秀、良好、尚可、待加強）。", "點擊「Upload assignments」直接從 Google 雲端硬碟掛載單元學習單或作業任務說明（例如：生態系與食物鏈探究任務）。", "在說明欄位具體描述欲檢核的學生核心學科知識與探究技能（例如：能展現對生態系組成要素、能量流動與食物鏈相互依賴關係的理解），點擊「Generate criteria」產出初步指標。", "教師逐項檢視並在線上微調評量準則後，點擊「Generate rubric」；系統於數秒內生成結構嚴謹的四階評分量表（包含各級距評分標準描述），教師可一鍵「Export to Google Docs」匯出排版整齊的文件，或透過「Add to class」直接掛載為 Classroom 作業的評分規準。", "系統自動在雲端硬碟產出一份專為 Google Classroom 格式最佳化的試算表檔案；教師開啟試算表，可將標題修改為清晰的識別名稱（例如：Paragraph Writing Rubric）。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位 12 年國教素養導向評量設計專家。請參考我上傳的國中七年級科學課[生態系與食物鏈探究作業]：\n請為本項作業設計一份結構化評量規準表格（Rubric）：\n1. 設定 4 個表現等級：優異（4分）、良好（3分）、基礎（2分）、待加強（1分）。\n2. 評量向度包含：核心概念掌握度、科學推論邏輯、跨領域生活實例應用、小組表達與反思。\n3. 每個向度的各等級描述必須具體可觀察，避免主觀模糊字眼。\n4. 請以清晰的 Markdown 表格呈現，以便我匯出至 Google 文件並掛載於 Google Classroom。」"}, {"label": "進階／延伸提示詞（原 #84）", "text": "「請檢查並確保上述生成的評量規準表格符合『Google Classroom 試算表匯入規格』：\n1. 包含標準欄位結構：向度標題（Criterion title）、向度說明（Criterion description）、等級點數（Level points）、等級標題（Level title）與等級描述（Level description）。\n2. 點數排序由高至低排列（4, 3, 2, 1），以便 Classroom 系統能 100% 零錯誤自動解析並綁定評分介面。」"}], "pitfalls": ["在設定評量規準等級時，建議設定為 4 個表現級距，避免使用奇數（如 3 級或 5 級）導致評分時評估者過度傾向選擇中位數，降低評量的客觀鑑別度。", "上傳作業附件時，若任務說明文字過於簡略，AI 生成的規準描述容易流於空泛；應在描述欄中明確補充希望學生展現的具體認知表現（如圖表繪製、食物網分析），產出的規準才具備課堂實用性。", "從試算表匯入 Classroom 時，若試算表內的向度標題留空或欄位結構被手動破壞，系統會報錯並拒絕匯入；建議直接使用 Gemini Education 原生匯出的試算表，切勿手動任意增刪欄位名稱。", "在 Classroom 作業發布並已有學生繳交作業後，評分量表將無法再次進行結構性修改；若需微調量表標準，務必在作業正式發布派發給全班學生前完成匯入與校對。"], "urls": ["https://www.youtube.com/watch?v=vePQJsZ0pyE", "https://www.youtube.com/watch?v=KTjrRZmLVMY", "https://www.youtube.com/watch?v=_zh-7-2XBuE"]}, {"id": 46, "title": "Classroom「Audio Lesson」雙主持有聲教學課與挖空聽寫單", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.2 測驗、評分量表與班級直派整合", "platform": "Google Classroom", "needs": ["繪本與影音音訊"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [6, 86, 93, 114, 203], "steps": ["在 Google Classroom 的 Gemini Education 工具中，點選最新推出的「Create an audio lesson（建立有聲教學課）」功能。", "本工具底層搭載 Google 專為教育教學調校之「LearnLM 模型」，具備深度教育心理學與鷹架引導架構。", "輸入教學年級（如 Grade 7）與主題（例如：人類活動對氣候變遷的影響），點擊「Generate learning objectives」自動生成精確的學習目標並確認。", "進入個人化角色設定區：系統自動配置「虛擬教師（Virtual Teacher）」與「虛擬學生（Virtual Student）」兩位角色；教師可分別點擊試聽並挑選男女不同音色（如 Voice 1、Voice 2）。", "點擊生成後，AI 生成一段極為真實自然的師生播客對話：虛擬學生提出如「什麼是碳足跡？這聽起來很可怕」等真實學童疑惑，虛擬老師則以生動比喻循循善誘解答；生成完畢後提供逐字字幕與播放器，點擊「Export」直接以 MP3 音訊檔儲存至 Google 雲端硬碟，並可無縫掛載於 Classroom 作業中供學生聽讀。", "將教材短文、科普故事或英語閱讀文本貼入輸入框中，設定學習目標與學齡程度。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位精通兒童教育對話設計的播客製作人。請根據國中小[科目/主題，例如：全球暖化與碳足跡]：\n為我撰寫一段 3 分鐘『虛擬老師與學生的教學廣播劇對話（Podcast Script）』：\n1. 【學生角色】：好奇、提問切中學生常有的擔憂與誤解（如混淆天氣與氣候、不清楚日常碳排放來源）。\n2. 【老師角色】：親切溫暖、善用貼近生活的比喻（如將溫室氣體比喻為蓋厚被子）進行循序漸進的引導與解答。\n3. 對話需兼具對比性與啟發性，語言口吻自然流暢，文末附上一個引發課堂討論的提問。」"}, {"label": "進階／延伸提示詞（原 #114）", "text": "「（於 Google Classroom 內建 Gemini 介面操作）\n【輸入文本】：[貼入英文閱讀短文或雙語學科科普素材，約 200～400 字]\n【音訊格式】：雙主持人對話廣播（Audio Lesson）\n【主持人設定】：主持人 A（好奇愛發問的學生）、主持人 B（博學親切的老師）\n【任務流程】：\n1. 將文本轉化為 3 分鐘以內節奏輕快、生動自然的雙人對談廣播音訊。\n2. 完成後一鍵匯出為 Google Slides 簡報，包含對話重點摘錄與核心詞彙。\n3. 在簡報中保留關鍵學科術語位置，方便教師後續製作聽力挖空學習單。」"}], "pitfalls": ["音訊生成需要 1～2 分鐘的模型背景運算時間，在進度條跑動時切勿重新整理分頁或切換離開 Classroom，以免音訊串流中斷導致生成失敗。", "有聲教材匯出至 Google 雲端硬碟後，若要讓全班學生在自己的平板上播放，需確認雲端硬碟檔案之共用權限已設定為「知道連結的人皆可檢視」或透過 Classroom 附件自動派發授權。」", "國中小學生注意力集中時間有限，英聽音訊長度若超過 5 分鐘容易造成聽覺疲勞；建議將文本長度控制在 300 字以內，產出 2～3 分鐘短音檔教學效果最佳。", "Audio Lesson 目前以英文語系生成最為流暢自然；若需製作雙語或國語教材，可搭配 Google AI Studio 或 NotebookLM 進行中文多角色語音合成。"], "urls": ["https://www.youtube.com/watch?v=YbJvRIiPhv0", "https://www.youtube.com/watch?v=_zh-7-2XBuE", "https://www.youtube.com/watch?v=I40w0CiP-5k", "https://www.youtube.com/watch?v=JsdqJFpA93k"]}, {"id": 47, "title": "Classroom 掛載教材知識庫（RAG）打造四大模式 1 對 1 學習夥伴", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.2 測驗、評分量表與班級直派整合", "platform": "Google Classroom", "needs": ["備課教案", "學生自學與補救"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [158, 159], "steps": ["教師在 Google Classroom「課堂作業」點選「建立」➔ 選擇「資料」或「作業」，上傳學科單元教材 PDF（以國教院國中數學原型冊「乘法公式與畢氏定理」為例）。", "上傳完成後，利用 NotebookLM 或在 Gemini 對話／Google Classroom 作業附件中掛載教材檔案，建構專屬知識庫（RAG）。", "系統提供四大預設教學模式供教師快速選取：①「學習夥伴（Learning Partner）」、②「考我（Quiz me）」、③「腦力激盪夥伴（Brainstorming partner）」、④「與現實接軌的橋樑（Bridge to the real world / 素養生活情境應用）」。", "將系統提示詞（如「國中數學乘法公式專屬助教」教學規範）與教材檔案一併提供給學生或整合至學習導引任務中。", "教師進一步補充三大核心提示詞約束：① 一開始先條列教材章節讓學生主動選擇學習單元；② 嚴格以上傳教材內容為主，避免超綱；③ 全程使用繁體中文與台灣教學術語。"], "prompts": [{"label": "核心提示詞模板", "text": "「（搭配掛載教材使用之系統提示詞補充指令）\n【教學對象】：台灣國中八/九年級學生。\n【重要教學規範】：\n1. 對話一開始，請先列出上傳教材中包含的具體章節名稱（如：一、乘法公式；二、多項式乘除；三、平方根與畢氏定理），主動詢問學生想複習哪一個章節。\n2. 與學生對話時，嚴格以本教材內的定義、公式與題型為主，不可超綱引入高中程度概念。\n3. 全程使用正體中文（繁體中文），數學專有名詞完全符合台灣國中數學課綱慣用語（如：畢氏定理、平方根、十字交乘法）。\n4. 採用蘇格拉底啟發式引導，不直接給出公式計算答案，透過簡短提問引導學生回想先備觀念。」"}], "pitfalls": ["* 若透過 NotebookLM 或雲端檔案共享教材知識庫連結給學生，務必確認存取權限已設為「知道連結的使用者／同網域師生可檢視」，避免學生無法開啟。\n* 教師在 Google Classroom 附上教材與引導提示詞後，務必點擊「張貼／指派」發布作業，學生端才能看見任務。", "* 教師無法直接透視學生在個人視窗與 AI 的詳細推導過程；若需檢核學習歷程，建議要求學生複製對話連結或截圖最終推導結果回傳 Classroom 作業。\n* 若未在提示詞中限制「一次只問一個問題」，AI 有時會連續拋出多個子題，造成數學基礎薄弱學童的認知超載而放棄作答。"], "urls": ["https://www.youtube.com/watch?v=W3EUR726Ck8"]}, {"id": 48, "title": "學科單字表、自然拼讀短文、差異化應用題與 SEL 討論卡快捷生成", "cat": "四、Google Classroom 內建 Gemini Education 助教", "sub": "4.2 測驗、評分量表與班級直派整合", "platform": "Google Classroom", "needs": ["備課教案", "出題評量"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [92, 94, 95, 96, 104, 241], "steps": ["進入 Google Classroom 點開 Gemini Education 工具面板，選取「Create a vocabulary list（建立單字表）」模組。", "設定教學目標學年（例如：國中七年級 Grade 7 或國小高年級），並在學科主題欄位填入特定單元核心概念（例如：Photosynthesis 光合作用、Circulatory system 循環系統、或幾何角度）。", "可選填點擊「Upload from Drive」載入課本單元文章，讓 AI 嚴格鎖定課文中實際出現的專業詞彙，避免生詞過度發散。", "點擊生成後，Gemini Education 自動依據學齡認知水準萃取 8～12 個核心單字，並格式化輸出各單元的「單字名稱」、「詞性（Part of Speech，如名詞、動詞、形容詞）」、「淺白扼要的定義解釋」以及「貼近生活情境的完整示範例句」。", "點選「Export to Docs」一鍵匯出為排版整齊的 Google 文件，教師可直接列印為課前單字預習卡，或作為單元結束時的單字背誦檢核表。", "開啟 Google Gemini，確定欲教學的單元主題（例如：生活動物、常見食物、校園文具、職業類別），並依學生學齡設定難度等級（如國小幼兒啟蒙、國小中年級基礎、國中核心字彙）。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位國中小雙語/學科教材編輯專家。請根據國中[七年級]自然科[單元主題，例如：光合作用與能量轉換]：\n為學生整理一份『單元核心學科詞彙表（Vocabulary List）』：\n1. 挑選 8～10 個學生必須精熟的學術核心單字（兼具英文專有名詞與繁體中文解釋）。\n2. 每個詞彙需條列標註：精確詞性、符合國中學齡的淺白定義說明、以及一個具備教學意義的生活情境示範例句。\n3. 請使用清晰的 Markdown 表格格式輸出，以便直接匯出至 Google 文件列印使用。」"}, {"label": "進階／延伸提示詞（原 #104）", "text": "「請為我設計一份適合國小/國中英語課堂使用的『A4 網格式英文單字圖卡（Flashcard Sheet）』：\n【學習主題與難度】：主題為[填入主題，例如：常見職業 Jobs & Occupations]，難度符合[國小高年級/國中初學]。\n【版面排列規格】：\n1. 整體版面為標準橫式/直式 A4 比例，採 3×5 網格排版，整齊容納 15 個核心單字。\n2. 每張單字小卡包含三層結構：頂部為可愛簡約的向量風格代表插圖、中間為大寫粗體英文單字、底部為清晰繁體中文意釋與 1 句極簡生活例句。\n3. 卡片邊界分明、格線清晰，適合列印後直接裁切為實體教具使用。」"}], "pitfalls": ["若未限制學齡年級，AI 產出的詞彙定義容易引用大學或專業辭典的深奧術語（如將葉綠體解釋為內共生起源的雙層膜胞器），應確保在設定中鎖定國中小年級，讓定義保持淺顯易懂。", "若單元涵蓋動詞或形容詞，系統有時預設全數抓取名詞；教師可在額外要求欄位補充「請同時涵蓋關鍵動詞（如 absorb 吸收、convert 轉換）」，讓單字表的語言維度更全面。」", "生圖模型偶爾在圖片中的英文字母拼寫上出現缺漏或多餘字母（例如將 caterpillar 拼錯）；列印裁切前，教師務必逐一核對卡片上的英文拼字是否 100% 正確。", "若單元詞彙過多（如超過 20 個字），切忌擠在同一張 A4 畫布上，否則圖片解析度與文字會過於縮小模糊；建議分批次依 15 字（3×5）為一組產出系列圖卡。"], "urls": ["https://www.youtube.com/watch?v=YbJvRIiPhv0", "https://www.youtube.com/watch?v=J8iJjXpyNp8", "https://www.youtube.com/watch?v=cwp1yz_hB5I", "https://www.youtube.com/watch?v=1MMUzQWWCOE"]}, {"id": 49, "title": "三層結構化備課知識庫建置與「儲存記事➔轉為新來源」工作流", "cat": "五、NotebookLM（Gemini Notebook）知識庫與 Study Notebook", "sub": "5.1 知識庫建置、來源轉換與備課教案", "platform": "NotebookLM", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫"], "orig_nums": [18, 19, 118, 293], "steps": ["教師在日常使用 Gemini 查詢各類學科問題或產出教案時，若對話內容繁多雜亂，可點擊回覆下方的「新增至筆記本（Add to Notebook）」按鈕。", "在彈出視窗中選取或新建專屬筆記本資料夾（例如命名為「國中社會科備課庫」），將碎片化的教學問答有條理地歸檔保存。", "直接開啟 Gemini Notebook（原 NotebookLM）介面，在左側「來源（Sources）」面板中匯入教材 PDF（免費帳號可建立 100 本筆記本，每本支援高達 50 個來源檔案；付費版更支援達 300 個來源）。", "【嚴格封閉防幻覺】：Notebook 自動通讀所有上傳教材，在中間對話視窗中提出學科問題時（例如：「比較獵戶座與天蠍座在中西文化神話中的意象差異」），AI 嚴格限定僅從已上傳的教材來源檢索並回答，並標註來源引用引號（Citation）。", "點擊對話下方的「儲存為記事」，隨時將高價值問答固化為教學常設資料庫。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位嚴謹的國中學科備課顧問。請嚴格僅根據左側已勾選的這份[科目/單元]教科書來源回答問題：請為我深入比較[核心概念 A]與[核心概念 B]的定義差異、在生活中的對應實例，以及學生最常混淆的 3 個關鍵點。答案中未提及的資訊請明確告知，嚴禁從外部網頁胡亂推測。」"}], "pitfalls": ["若未在 Notebook 設定中確認「輸出語言（Output Language）」為繁體中文，部分英文命名的教材檔案可能導致 AI 預設以英文回覆，需先在設定選單中校正語系。", "多檔案管理時，若只想針對特定某一課提問，務必在左側來源清單中「取消勾選」其他不相關的檔案，避免 AI 混入其他年級或單元的內容。", "免費帳號有 50 個來源檔案上限，若每份小考卷、單篇講義各佔一個檔案很快會額滿；建議利用 PDF 合併工具將同學年/同單元資料整合成一個大檔案（單檔上限 200MB）。", "使用搜尋補充資料時，不可全盤勾選系統推薦的 10 個連結，必須逐一檢視其內容是否符合台灣中小學學齡，剔除無效或不適齡網頁。"], "urls": ["https://www.youtube.com/watch?v=Ak_NV0KPcrQ", "https://www.youtube.com/watch?v=tgNOcc-lGVc", "https://www.youtube.com/watch?v=mK3DWwTZ-5U"]}, {"id": 50, "title": "NotebookLM 素養教案生成、人機協同修訂與 Study Guide 自學包", "cat": "五、NotebookLM（Gemini Notebook）知識庫與 Study Notebook", "sub": "5.1 知識庫建置、來源轉換與備課教案", "platform": "NotebookLM", "needs": ["備課教案", "學生自學與補救"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [214, 215, 227, 323], "steps": ["國中數學教師在設計公開觀課或單元教學計畫時，需將課綱指標轉化為嚴謹的時間流程、師生互動對話與形成性評量，傳統編寫教案需耗費數小時。", "登入 Gemini Notebook，建立新筆記本並上傳單元教學資料（例如電腦或雲端中的「八年級數學科：畢氏定理的原理與實務應用教學大綱」PDF 或 Word）。", "於對話視窗輸入結構化 Prompt，明確設定單元主題、授課對象、課堂總時長（如 50 分鐘）以及核心環節（如必含 10 分鐘小組討論與提問環節）。", "AI 深入解析教學大綱核心素養，自動生成「50 分鐘課堂活動時間分配表」，細緻劃分時間區間：包含 00:00-00:05 課前溫習（口頭評量）、00:05-00:15 核心概念講授（直角三角形邊長平方和推導與證明）、00:15-00:30 隨堂活動與實作（方格紙拼圖驗證畢氏定理，小組評量佔 20%）、00:30-00:40 生活情境應用實作（消防隊雲梯車靠牆安全角度與高度計算，評量佔 40%）、00:40-00:50 課堂總結與評價（提問引導鞏固公式與後測回饋）。", "教師可即時檢視各階段的「教師引導語」、「學生學習活動」與「評量規準」，快速掌握節奏明快的課堂架構。", "國中體育校隊戰術訓練、童軍活動或領域科任備課時，常累積了厚重的賽事手冊、訓練紀錄與歷次比賽摘要，傳統紙本文件難以快速提煉致勝關鍵。"], "prompts": [{"label": "核心提示詞模板", "text": "「根據上傳的【畢氏定理教學大綱】，為國中八年級規劃一份【50 分鐘】的完整課堂活動流程教案：\n1. 包含精確時間分配表（課前溫習 5 分鐘、核心觀念 10 分鐘、分組實作 15 分鐘、生活情境應用 10 分鐘、提問總結 10 分鐘）。\n2. 明確標註每個環節的『教師講述與提問引導』、『學生學習活動』及『形成性評量指標（含評分佔比）』。\n3. 設計具體的生活情境實作題（例如計算雲梯車靠牆高度），輸出成結構化表格。」"}, {"label": "進階／延伸提示詞（原 #227）", "text": "「請根據我上傳的國中校隊訓練手冊與歷次賽事紀錄，為學生選手製作一份『期末戰術復盤與自主精進學習指南』：\n1. 提煉 5 大核心戰術的關鍵跑位術語與執行要點。\n2. 交叉比對實戰數據，指出成功率最高與最常出現防守失誤的環節。\n3. 產出一份包含 5 題觀念檢核題的『選手自主檢測表』，並設定音訊概覽產出 5 分鐘重點摘要對談。」"}], "pitfalls": ["輸入 Prompt 時若未限定課堂時長（例如 45 分鐘或 50 分鐘），AI 可能會預設為大學或工作坊長度（90 分鐘），務必於提示詞中加註精準的分鐘數與所屬學習階段。", "數學科涉及公式與幾何圖形符號，生成後應核對文字中的數學符號（如平方符號 a^2+b^2=c^2 或根號）在不同排版軟體中是否正常顯示。", "上傳來源文件時若包含未經校對的非官方賽事紀錄，AI 的復盤分析可能被非客觀的個人筆記誤導；建議僅匯入經教練或學年會議確認的官方資料與正式紀錄。", "生成學習指南後，音訊概覽預設生成為英文對話，若需中文對談，請於 NotebookLM 設定中確認語言偏好設為繁體中文，避免生成無效外語音檔。"], "urls": ["https://www.youtube.com/watch?v=j1CRuXCoc3s", "https://www.youtube.com/watch?v=aVVMcliYJIw", "https://www.youtube.com/watch?v=g2q9sfo4pkg"]}, {"id": 51, "title": "NotebookLM Deep Search + Canvas：可溯源學科知識庫與階梯自學網", "cat": "五、NotebookLM（Gemini Notebook）知識庫與 Study Notebook", "sub": "5.1 知識庫建置、來源轉換與備課教案", "platform": "NotebookLM", "needs": ["備課教案", "學生自學與補救", "互動遊戲網頁"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫"], "orig_nums": [264], "steps": ["國高中與國中小學生在進行自主學習或大考專題探究時，傳統網路搜尋往往取得零碎碎片化資訊，且缺乏來源標註，難以建構系統性概念。", "第一階段（建立高可信度知識庫）：開啟 NotebookLM 建立新主題筆記本，利用「Deep Search（深度搜尋）」功能針對特定教學課題（如國中公民市場供需與政府管制、自然科氣候變遷因應）進行全網文獻檢索，手動核對每一篇帶有引注標籤（Citations）的可靠文獻並匯入 Sources，打造無幻覺的專屬知識庫。", "第二階段（掛載至 Gemini Canvas 編輯器）：開啟 Google Gemini，點選新增文件並直接掛載剛才建好的 NotebookLM 筆記本資料庫，啟用 Canvas 獨立工作區。", "結構化學習路徑解構：下達指令將厚重的文獻轉譯為「三階段學習地圖」——基礎概念解析、核心理論模型拆解、生活實務案例分析，避免學生因長篇大論而喪失閱讀動機。", "單頁互動學習網站生成：在 Canvas 點選「建立網頁（Webpage）」，AI 一鍵將學習地圖轉化為排版精美、具備頂部導航列、六邊形戰略框架與折疊式圖標元件的互動教學網站，支援學生在載具上隨選點閱探索。"], "prompts": [{"label": "核心提示詞模板", "text": "「請依據我掛載的 NotebookLM 主題文獻資料庫，使用 Gemini Canvas 模式為國中學生建構一套『單元階梯式自學系統』：\n1. 課程架構：解構為三大循序漸進模組（基礎核心名詞、關鍵理論架構、生活案例分析），每節附帶重點提示。\n2. 互動網頁設計：生成單頁式 HTML 學習網站，包含頂部模組導航、折疊式重點資訊卡片與視覺化圖表元件。\n3. 嚴格溯源：所有理論與案例必須 100% 來自掛載的來源文件，嚴禁捏造課外未引注文獻。」"}], "pitfalls": ["在 NotebookLM 匯入 Deep Search 搜尋結果時，切勿全選盲目匯入；務必先點開預覽檢視各網頁是否具備具體引注標籤（Cited），過濾掉缺乏學術可信度之論壇農場文，確保後端知識庫品質。", "在 Canvas 中將文獻轉為網頁時，提示詞需提醒「避免輸出大段純文字方塊，應多採用分欄卡片、條列清單與高亮關鍵字」，以符合中學生視覺化閱讀習慣。"], "urls": ["https://www.youtube.com/watch?v=K55G_5F4je4"]}, {"id": 52, "title": "NotebookLM「Interactive Report」與「AI 影片摘要（Video Overview）」", "cat": "五、NotebookLM（Gemini Notebook）知識庫與 Study Notebook", "sub": "5.2 多模態互動報告、影音與簡報圖表工作室", "platform": "NotebookLM", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫"], "orig_nums": [121, 216, 217], "steps": ["國中小教師在備課或設計單元自主學習任務時，若僅提供長篇文字教材，學生容易因缺乏結構與視覺輔助而降低閱讀動機。", "開啟 Gemini Notebook（NotebookLM），匯入單元教材（例如上傳國中必讀書籍《原子習慣》章節 PDF、或社會/自然領域主題講義）。", "進入右側「工作室（Studio）」面板，點選最新推出的「Interactive Report（互動報告）」功能。", "系統依據上傳的單元主題，一鍵自主規劃並生成一套網頁式的「全方位學習教材包」，依序整合六大多模態學習模組：", "Introduction（單元核心導讀與背景說明）", "Mind Map（章節心智圖，視覺化呈現概念層級與分支）"], "prompts": [{"label": "核心提示詞模板", "text": "「請根據我上傳的國中單元教材，啟動 Interactive Report 互動報告功能，為學生建構一份全方位的多模態自學教材包：\n1. 包含概念導讀、全章概念心智圖（Mind Map）、重點精華投影片（Slides）。\n2. 萃取 4 個關鍵影響面向製作為資訊圖卡（Infographic）。\n3. 於學習模組最末端附上 5 題單元理解形成性測驗（Quiz），以利學生檢驗自學成效。」"}], "pitfalls": ["Interactive Report 內建的多個模組生成需耗費約 5 至 15 分鐘（尤其是影音 Overview 與完整心智圖），建議教師在課前提前啟動生成，避免在課堂現場臨時點擊等待。", "生成的測驗題（Quiz）預設為全英文或混合格式，若教材為中文，請在啟動前於設定中確認語言偏好，或在對話框中預先提示「所有互動報告模組與評量題目均維持繁體中文」。", "多模態「影片摘要」功能在背景運算生成耗時較長（通常需 5～10 分鐘）；建議教師在課前備課時提前點選生成，切忌在上課現場臨時點擊等待。", "部分個人免費版或非付費進階方案對多模態影音生成的每日次數有嚴格額度限制（如每日 1～3 次），建議確認單元內容無誤後再執行生成。"], "urls": ["https://www.youtube.com/watch?v=_etoIHimAEU", "https://www.youtube.com/watch?v=txoYj2SmI6k"]}, {"id": 53, "title": "NotebookLM 簡報工作室：10 頁簡報定制、風格重構與一頁一題互動腳本", "cat": "五、NotebookLM（Gemini Notebook）知識庫與 Study Notebook", "sub": "5.2 多模態互動報告、影音與簡報圖表工作室", "platform": "NotebookLM", "needs": ["簡報與視覺圖表"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [58, 122, 266, 325], "steps": ["將教師已在 Google 簡報（或 PowerPoint）中校對完成的教材簡報（PPTX 需先轉存為 PDF）匯入 NotebookLM 建立專屬記事本。", "取消勾選其他雜訊來源，僅單獨勾選該份「校對後簡報」作為唯一資料依據。", "點選右側「簡報」功能圖示（筆型設定按鈕），選擇「詳細簡報（偏重知識脈絡與大量細節）」或「簡報投影片（適合課堂講授的大字大圖排版）」。", "在描述框中輸入具體的視覺風格要求（如「明亮色系、可愛風格、手帳照片拼貼效果與活潑小圖示，內容與原簡報文字保持一致」），點擊生成。", "AI 將完全依據教師原稿文字進行視覺重構，生成具備豐富插畫與拼貼手帳感的全新教學投影片 PDF。", "教師籌備每學期「學校日/班親會」時，於 Gemini Notebook 建立新筆記本，輸入「三年級班親會」bing 使用內建快速搜尋匯入外部優質案例。"], "prompts": [{"label": "核心提示詞模板", "text": "「請以我勾選的這份教材簡報為唯一來源，重新排版產出一份『簡報投影片』：\n【風格與排版要求】：\n1. 內容嚴格與原本簡報的文字與教學架構保持一致，切勿自行增刪或竄改學科知識點。\n2. 整體視覺採用明亮溫暖色調、可愛活潑的手帳手繪風格。\n3. 加入照片拼貼（Photo Collage）效果，並搭配貼近主題的精緻小圖示點綴，提升學生課堂注意力。」"}, {"label": "進階／延伸提示詞（原 #122）", "text": "「請根據目前的筆記資料，為我規劃一份專業且溫馨的國小『三年級班親會/家長日簡報大綱』，嚴格規劃為 10 頁：- Slide 1: 封面（用心陪伴，讓愛成長）- Slide 2: 班級經營三大終極目標（合樂溫馨、自主學習、身心健全）- Slide 3: 親師合作三法則- Slide 4-6: 三年級關鍵跨年級課程重點與能力樹狀圖- Slide 7: 導師與各科科任教師團隊陣容介紹- Slide 8: 班級生活常規、作息與差假注意事項- Slide 9: 核心素養作業展評與自主學習評量- Slide 10: 親師溝通管道與家長 QA 交流」"}], "pitfalls": ["NotebookLM 來源不支援直接上傳 .pptx 格式，若使用微軟 PowerPoint 製作的簡報，必須先另存為 PDF 檔案再上傳。", "若未勾選指定來源而同時選取多個雜項筆記，NotebookLM 會將所有來源內容揉雜進投影片中，導致簡報結構偏離原定教學進度。", "若直接點選「生成簡報」而未先下達分頁大綱約束，AI 會隨意產出不合課堂脈絡的簡報；務必經過「大綱 ➔ 轉存記事 ➔ 轉化來源」的過濾流程，產出的投影片才具備專業條理。", "簡報每頁字數不宜過多，字數過多容易造成圖卡排版文字擠壓或渲染模糊；投影片應保留核心標題與短句，詳細補充說明留給教師口頭發揮。"], "urls": ["https://www.youtube.com/watch?v=Bk9kjfHMylk", "https://www.youtube.com/watch?v=txoYj2SmI6k", "https://www.youtube.com/watch?v=_RDOQZ4QYF0", "https://www.youtube.com/watch?v=QQMDOAPry3E"]}, {"id": 54, "title": "NotebookLM 探索來源轉換與工作室「資訊圖表（Infographic）」產製", "cat": "五、NotebookLM（Gemini Notebook）知識庫與 Study Notebook", "sub": "5.2 多模態互動報告、影音與簡報圖表工作室", "platform": "NotebookLM", "needs": ["簡報與視覺圖表"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫"], "orig_nums": [219], "steps": ["教師帶領學生進行戶外教育或在地文史踏查前，需要製作一份圖文並茂的探索指南學習單，傳統排版費時且難以引發學生共鳴。", "開啟 NotebookLM 建立專案筆記本，於左側來源面板點選「探索來源（Search Sources）」，輸入在地主題關鍵字（例如：「古亭捷運站周圍 3 公里特色歷史建築與蔬食文化」），系統自動搜尋權威網頁資料，勾選 8~10 個可靠來源匯入。", "資料提煉與來源轉化：在對話框要求 AI 將匯入來源精簡為 12 處核心探訪點的「名稱與地址對照表」；生成後點擊「儲存到記事（Save to Note）」，再於記事卡片點擊「轉換為來源（Convert to Source）」，將提煉後的表格變為專屬資料來源，並將其餘原始來源取消勾選以聚焦主題。", "啟動工作室資訊圖表：在右側工作室（Studio）面板點選「資訊圖表（Infographic）」功能旁邊的畫筆圖示，進行客製化參數設定：", "輸出語言：設定為「中文（繁體）」", "版面方向：依主題需求選擇「橫向（街區圖）」或「直向（全區走讀圖）」"], "prompts": [{"label": "核心提示詞模板", "text": "「請依據筆記本中提煉的『在地文化踏查點清單』來源資料，在工作室中生成一份學生在地走讀資訊圖表（Infographic）：\n1. 設定為繁體中文、橫向版面、標準詳細度。\n2. 清楚標示出 12 處探訪點之地理相對位置與立體建築圖案，不顯示複雜門牌地址以保持畫面清爽。\n3. 融入活潑童趣的節慶與卡通探索氛圍，街道繪製背著背包的小探險家角色，適合國小中高年級學童戶外走讀導覽。」"}], "pitfalls": ["在設定資訊圖表時，若選擇「過於詳細（Detailed）」且要求標示長串詳細地址，小字號的中文字容易產生模糊擠壓現象；若作為國中小學生走讀地圖，建議在提示詞中要求「僅標示景點大名稱，不顯示長串門牌號碼」，畫面效果更加清晰美觀。", "免費版 NotebookLM 每日生成資訊圖表張數有限（一般約 2~3 張），建議先確認好提示詞關鍵要求（如直向/橫向、角色風格）後再點擊生成，避免浪費額度。"], "urls": ["https://www.youtube.com/watch?v=2003uzZaonQ"]}, {"id": 55, "title": "歷屆段考／會考題庫錨定、跨文本素養仿題與 Word/PDF 試卷一鍵排版", "cat": "五、NotebookLM（Gemini Notebook）知識庫與 Study Notebook", "sub": "5.3 歷屆考題命題、試卷排版與 Study Notebook 診斷", "platform": "NotebookLM", "needs": ["出題評量"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [29, 30, 154, 212, 213, 280], "steps": ["國中與國小教師在進行跨篇章或單元統整複習時，常需跨越多篇古文或課文設計綜合評量，傳統手動命題極難在短時間內比對多篇文本的修辭與主旨異同。", "開啟 Gemini Notebook（NotebookLM），點擊「建立新筆記本」，於來源選單點選「雲端硬碟 Google Drive」，勾選已上傳的教材講義或課本文件（例如國中文言文經典三篇：《出師表》、《岳陽樓記》、《醉翁亭記》PDF 檔）並匯入筆記本。", "待來源載入完成後，在下方對話框輸入命題 Prompt 範本，精確指定欲生成的題型與題數配比（例如：「請根據上傳的三篇講義，生成 5 題選擇題與 2 題問答題，並附上答案與解析」）。", "AI 即刻分析三篇文本之寫作背景、主旨意涵與修辭技法，輸出結構化測驗題：第一部分為單選題（包含文本語意辨析、跨篇主旨比較、誘答選項 A~D）、第二部分為深度思維問答題、第三部分為各題答案與詳細客觀解析。", "送出前與後續微調：教師可直接在對話框與 AI 來回溝通修正（例如要求「增加對比先憂後樂與與民同樂思維的題型」或「調整難易度以符合國三會考趨勢」），靈活客製最切合班級學力的試題。", "中學教師在命製大考模擬卷或學期段考（如 30 題綜合測驗）時，使用一般 AI 出題常面臨兩大嚴重缺陷：相同高頻單字在不同題目中反覆被抽中（詞彙覆蓋率低），以及同一題的四個選項詞性不一（如 3 個名詞混入 1 個動詞，導致誘答力極低）。"], "prompts": [{"label": "核心提示詞模板", "text": "「請根據我上傳的《出師表》、《岳陽樓記》、《醉翁亭記》三篇講義文本，為國中八/九年級學生生成一份跨文本閱讀素養測驗：\n1. 生成 5 題單選題（每題需包含生活情境或文意理解題幹、4 個選項、正確解答及各選項分析）。\n2. 生成 2 題開放式問答題（引導學生比較不同作者在面對順逆境時的處世態度）。\n3. 附上完整的『參考解答與評分規準解析』。」"}, {"label": "進階／延伸提示詞（原 #280）", "text": "「你是一位國家大考中心英文科命題與審題委員會主委。請依據我掛載的單字庫 Sources，為國三會考模擬考命製 10 道高品質單選題：\n【命題三大鐵律】：\n1. 詞性嚴格同質：每題的 4 個選項（A~D）必須為 100% 相同詞性，嚴禁名詞動詞混雜，且選項需切合台灣學生常見混淆盲點。\n2. 全局不重複：檢驗整份試卷，所有出現的正確答案與誘答單字均不得重複使用。\n3. 題幹素養脈絡化：每題題幹需設定完整生活情境（如校園日常、科普新知、環保永續），長度約 25~35 字。\n輸出時請於文末附上『全卷選項詞性對照與無重複校驗表』。」"}], "pitfalls": ["上傳 PDF 講義時，需確認檔案內容為可搜尋複製的純文字 PDF 而非純圖片掃描檔；若是掃描圖檔，AI 辨識文字精準度可能下降，導致題幹引文出現字詞錯漏。", "跨篇章命題時，若未在 Prompt 中明確指定「跨文本綜合比較題型」，AI 可能會分別針對單篇出題而缺乏橫向整合；建議提示詞中主動要求「包含兩篇以上文本之對照比較題」。", "若未在 Prompt 中強制要求輸出「自我校驗表」，AI 容易在大題量（超過 10 題）時逐漸遺忘防重複限制；「要求附帶校驗清單」是逼迫模型進行全局注意力檢查的關鍵技巧。", "初次生成的題目偶爾會出現詞性正確但文意生硬的選項，教師在採用前仍需通讀一次題幹文句，確認語感自然通順。"], "urls": ["https://www.youtube.com/watch?v=2omIjPjNrNA", "https://www.youtube.com/watch?v=Oeqe95KKH1g", "https://www.youtube.com/watch?v=F6q7W-t6pa0", "https://www.youtube.com/watch?v=UG-YSOCYglw"]}, {"id": 56, "title": "Study Notebook 自動前測診斷、微課程拆解與個人化學習儀表板", "cat": "五、NotebookLM（Gemini Notebook）知識庫與 Study Notebook", "sub": "5.3 歷屆考題命題、試卷排版與 Study Notebook 診斷", "platform": "NotebookLM", "needs": ["出題評量", "互動遊戲網頁"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫"], "orig_nums": [27, 28, 322], "steps": ["開啟 Gemini 點擊左側側邊欄「筆記（Study Notebook / 讀書學習）」功能。", "點選「新增」並輸入學習主題，上傳教師自編單元筆記、教材講義或學生過往錯題資料。", "系統自動分析教材後，點擊「參加測驗」，AI 會依據上傳資料自動生成一份由淺入深、具鑑別度的診斷前測（約 15 題單選題）。", "學生完成作答後，系統立即產出學習掌握度報告，以視覺化色彩標記出「已掌握熟練的主題」與「粉紅色優先學習/重點補救主題」。", "傳統 AI 筆記工具（如純文字摘要）多為單向資料輸入，學生閱讀後往往過目即忘，無法真正檢測理解深度；教師也難以掌握個別學童的先備知識缺口。", "輸入學習主題與意圖鎖定：輸入欲複習之單元主題（如「國中七年級生物——細胞構造與光合作用」或「國中英文基礎動詞三態」），AI 會先主動詢問學童的具體學習意圖（如「基礎概念釐清」或「段考弱點衝刺」），確認後自動生成完整課程骨架。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位自適應學習診斷專家。請依據我上傳的這份國中小[科目/單元]教材筆記：\n1. 規劃一份由淺入深的單元概念診斷前測（共 15 題四選一單選題）。\n2. 題目需涵蓋：基本定義題、核心計算/觀念應用題、常見迷思辨析題。\n3. 請分析學生作答後的錯誤模式，將本單元知識點拆解為『已熟練掌握』與『建議優先補救』兩大清單。」"}, {"label": "進階／延伸提示詞（原 #322）", "text": "「【Gemini Study Notebooks 單元自學與診斷出題指令】：\n我正在準備國中八年級自然科『常見的酸鹼鹽與中和反應』段考複習：\n1. 【學習意圖鎖定】：請為我建立一份專屬的 Study Notebook，學習重點聚焦在『pH值定義、常見酸鹼指示劑變色範圍、酸鹼中和放熱實驗與生活應用』。\n2. 【學前診斷出題】：請在 Canvas 介面中為我派發 5 道四選一概念診斷選擇題，題目包含基本定義題與生活陷阱題。\n3. 【弱點儀表板產出】：當我完成作答後，請分析我的錯誤選項思維模式，並為我規劃優先補強的 3 階短課程。」"}], "pitfalls": ["上傳的筆記或教材若缺乏系統結構，AI 抓取的題型可能分佈不均，建議上傳包含完整章節架構的講義。", "Study Notebook 部分進階功能若在特定教育帳號尚未全面推送，可先以個人 Google 帳號搭配 Chrome 瀏覽器測試使用。", "進行學前診斷測驗時，學童容易產生「考試焦慮」而偷偷上網查答案；教師應明確告知學前診斷的目的在於「幫助 AI 找到不會的弱點以調整後續課程難度」，答錯反而能獲得更精準的補強資源。", "Study Notebooks 目前主要支援標準客觀選擇題（四選一）；若需練習開放式計算推導或長篇論述題，建議在筆記本對話框中以文字追問方式進行互動批閱。"], "urls": ["https://www.youtube.com/watch?v=LOPOEl5U9n8", "https://www.youtube.com/watch?v=g2q9sfo4pkg"]}, {"id": 57, "title": "NotebookLM + Canvas 打造 Anki SRS 間隔重複記憶 APP（四感官離線包）", "cat": "五、NotebookLM（Gemini Notebook）知識庫與 Study Notebook", "sub": "5.3 歷屆考題命題、試卷排版與 Study Notebook 診斷", "platform": "NotebookLM", "needs": ["學生自學與補救", "互動遊戲網頁"], "audiences": ["教師備課／行政", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [230, 231], "steps": ["國小高年級與國中生在背誦英文單字（如教育部 1200 單字或會考核心單字）時，常因缺乏科學複習機制而陷入「背了又忘」的惡性循環；教師可透過 Vibe Coding 零代碼方式為班級客製專屬的科學記憶 APP。", "建立結構化詞庫（NotebookLM 萃取）：將教育部國中小單字表或大考中心參考詞彙表 PDF 上傳至 NotebookLM，利用學習卡功能提取 10~20 個單字（含正面英文單字、背面中文翻譯、詞性、搭配詞與生活例句），並一鍵下載為標準 vocabulary.csv 資料檔。", "建立 APP 骨架（Gemini Canvas 模式）：開啟 Google Gemini 切換至 Pro 模型並啟用 Canvas 獨立程式碼工作區，上傳剛才的 CSV 檔案，下達指令要求建立單字學習卡網頁，包含 Web Speech API 真人英文語音朗讀、單字翻卡與答題進度條。", "植入 Anki SRS 間隔重複演算法：指示 Gemini 在單字卡背面加入「Again（重來）、Hard（困難）、Good（良好）、Easy（簡單）」四階難易度分類按鈕：", "點擊「Again」：系統將該單字直接插隊到下一張卡片後方立即再次出現，強迫短時記憶重現。", "點擊「Hard / Good」：單字動態插入至待複習序列的中段或後段。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位教育軟體工程專家。請使用 Gemini Canvas 模式，依據我上傳的單字 CSV 檔，撰寫一個單一 HTML 格式的『AI 英文科學記憶教練 APP』：\n1. 基本功能：具備單字翻卡、Web Speech API 真人發音朗讀（單字與英文例句）及學習進度條。\n2. 核心演算法：導入 Anki SRS 間隔重複（Spaced Repetition System）機制，在卡片背面設置 4 個按鈕：\n - Again：單字排入下一張卡片後方立即重現，直到熟記為止。\n - Hard：安排至剩餘卡片的中間位置再次出現。\n - Good：安排至剩餘卡片的末尾位置再次出現。\n - Easy：判定為已掌握，自本輪複習序列中移除。\n3. 全程採用極簡扁平化 UI 與繁體中文介面，直接在 Canvas 中產出完整可運行的 HTML/JS 程式碼。」"}, {"label": "進階／延伸提示詞（原 #231）", "text": "「請在剛才的單字記憶 APP 基礎上，進行四感官體驗升級與單檔離線打包優化：\n1. 四感官增強：為每張單字卡加入語意匹配的情境插圖，並設定背景預載（Preload）機制以消除圖片延遲；加入鍵盤快捷鍵（空白鍵翻卡，1~4 數字鍵對應 4 階難度按鈕）。\n2. 數據持久化：使用 HTML5 LocalStorage 自動記錄學習進度與各單字答題統計，重開網頁自動恢復進度。\n3. 單檔封裝：將所有 HTML、CSS 與 JS 代碼整合為單一獨立檔案，排版採極簡集中式設計，支援離線雙擊即開。」"}], "pitfalls": ["在要求 Gemini 撰寫程式碼時，必須使用「Gemini Pro 模型」搭配「Canvas 模式」；若在一般純文字對話框下指令，AI 會將程式碼拆成多個文字段落輸出，無法在右側一鍵即時運行與互動除錯。", "初次生成時，語音合成可能預設調用作業系統預設語音而出現口音不自然的情況；可在提示詞中加註「設定語音合成優先使用 en-US 或 en-GB 的高品質真人發音引擎」。", "外部免費圖庫的圖片連結有時會因網路限制或 API 跨域限制而無法顯示；在課堂正式發放給學生前，建議在提示詞中加入備援機制（如圖庫載入失敗時自動回退為純色情境圖示），確保介面穩定。", "在打包單一 HTML 檔時，務必提醒學生若在公共電腦或學校電腦教室操作，清空瀏覽器快取會同步重設 LocalStorage 中的個人學習進度；建議在家用固定載具上學習以累積長期複習數據。"], "urls": ["https://www.youtube.com/watch?v=QEzuRApO6fA"]}, {"id": 58, "title": "Google 文件側邊欄：雙層作答／解析卷、黑白印刷排版與圖文嵌入", "cat": "六、Google Workspace 內建 Gemini 與生態圈擴充", "sub": "6.1 Google 文件（Docs）與簡報（Slides）協同", "platform": "Google Workspace", "needs": ["備課教案"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "一鍵匯出表單／簡報／Word"], "orig_nums": [165, 168, 184, 298], "steps": ["開啟空白 Google 文件，點選右上角「向 Gemini 提問（或幫我撰寫）」功能，放大側邊欄輸入框。", "輸入結構化命題提示詞，指定單元核心課題（以國中數學「一元二次方程式求解應用題」為例，出 5 題生活應用題）。", "關鍵架構要求：一次性產出兩份完整文件內容，第一份為「學生考卷」（僅包含題目敘述與答題留白框格），第二份為「教師詳解卷」（包含相同題目、推導步驟與最終答案）。", "在提示詞中給予清晰的格式範例（題目題幹、學生作答區塊、詳解格式），引導 AI 生成規範排版。", "點擊生成結果下方的「眼睛圖示（預覽）」，檢視題目情境與數學邏輯，滿意後點擊「插入」，直接將學生卷與詳解卷排版完成的內容嵌入 Google 文件直接列印。", "接續將雲端硬碟 Gemini 產生的試題或講義匯出至 Google 文件，點擊文件右側或工具列中的 Gemini 圖示。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位國中數學命題名師。請幫我設計 5 題國中數學『一元二次方程式求解』的生活應用問題，並依據以下結構同時產出兩份內容：\n【第一部分：學生考卷】\n- 依序列出第 1 題至第 5 題題目，情境貼近國中生生活（如花圃長寬面積、工程分工、商品定價折扣等）。\n- 每道題目下方必須保留適當行數的空白區塊，供學生手寫列式與計算作答。\n【第二部分：教師詳解卷】\n- 完整重複上述 5 道題目。\n- 每道題目下方清楚列出『假設未知數、列方程式、因式分解或公式解推導步驟、檢驗合理性、最終答案』。\n請以清晰易讀的段落格式輸出，方便我一鍵插入 Google 文件直接列印。」"}, {"label": "進階／延伸提示詞（原 #165）", "text": "「請幫我針對這份 Google 文件中的題目與講義內容進行黑白印刷排版優化：\n1. 整體版面需具備清晰的版面層級與結構感，適合 A4 雙面黑白影印。\n2. 將各題目的任務說明與評量指標整理為簡潔表格，並在各題目下方特別保留適當高度的『學生手寫筆記與解題思考留白區』。\n3. 文中若包含代數算式、變數或數學符號，請自動轉換並渲染為清楚易讀的標準數學公式格式。」"}], "pitfalls": ["目前 Google 文件內建的 Gemini 提示詞尚無法直接控制文字色彩（例如要求「詳解文字自動以紅色呈現」目前模型尚不支援），插入文件後若需紅字標註需由教師手動選取反白修改顏色。", "應用題情境數值若未加約束，AI 有時會算出不合生活常理的負數長度或複雜小數，教師插入文件前務必快速驗算一元二次方程式的兩根，確認符合正整數生活情境。", "AI 在 Google 文件中執行排版替換時，偶爾只會更新選取的下半段內容而保留上方原始段落，造成重複內容；教師按下「全部接受」前需滾動檢查上下文，手動刪除多餘的舊草稿。", "提示詞若未明確強調「黑白印刷」，AI 可能會為表格套用藍色或彩色底色，導致黑白印表機列印時文字與深色背景混淆不清。"], "urls": ["https://www.youtube.com/watch?v=1DEO6Gy4-40", "https://www.youtube.com/watch?v=pl4EwXvTegQ", "https://www.youtube.com/watch?v=4n8jswc2pAI", "https://www.youtube.com/watch?v=KqXRkRF0z8I"]}, {"id": 59, "title": "Google 簡報側邊欄：雲端講義直連生成、三階段骨架與反向風格拆解", "cat": "六、Google Workspace 內建 Gemini 與生態圈擴充", "sub": "6.1 Google 文件（Docs）與簡報（Slides）協同", "platform": "Google Workspace", "needs": ["簡報與視覺圖表"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [24, 32, 181, 182, 299], "steps": ["傳統 AI 簡報工具往往限制於特定平台或需付費導出，且匯出的投影片常被鎖定無法自由修改文字與元件。", "開啟 Gemini 網頁版，直接向 AI 提出製作教學簡報的需求，並在提示詞中精準配置「多層次色彩體系」：包含主要色彩（主標題/焦點元件）、次要色彩（重點強調標記）、文字顏色與投影片背景底色。", "指定簡報頁數、章節主題與教學情境（例如國中小生能源教育、環境保護或班級經營報告）。", "Gemini 於數十秒內生成視覺風格統一、色彩簡約清晰的完整簡報預覽，點擊右上角「匯出至 Google 簡報（Export to Google Slides）」。", "於 Google 簡報中開啟，整份投影片的所有標題、內文、色塊皆為原生向量與文字框物件，教師可直接點選修改任何字句、調整字級大小或拖曳版面，實現高度客製化備課。", "挑選一份教師過往製作滿意或獲獎的優質教學簡報，匯出為 PDF 檔案。"], "prompts": [{"label": "核心提示詞模板", "text": "「請為我製作一份國小高年級『台灣再生能源發展與節能生活』的教學簡報，並依照以下色彩規範設計：\n【版面色彩規範】：\n- 主色調（主要標題與重要區塊）：森林深綠色\n- 次要色調（重點註記與強調按鈕）：暖陽金黃色\n- 內文字體顏色：深炭灰色（確保高對比易讀性）\n- 投影片背景底色：極淡米白或淺灰色\n【簡報內容要求】：\n規劃 6 頁投影片（涵蓋再生能源定義、太陽能與風力發電現況、校園節能 5 大行動），版面維持簡約大方，並支援一鍵匯出為 Google 簡報。」"}, {"label": "進階／延伸提示詞（原 #32）", "text": "「你是一位專業的簡報架構與視覺設計顧問。請分析我上傳的這份優質教學簡報 PDF：\n1. 請完全忽略投影片中的學科具體文字，聚焦於其『視覺設計規範、版面配置層級、配色風格與每頁資訊密度』。\n2. 逆向推導並為我撰寫一份『專用簡報生成提示詞模板』。\n3. 該模板需具備清晰的變數插槽（如[單元主題]、[教學對象]、[核心概念]），讓我在後續備課時直接套用，產出與此份簡報相同水準之高品質投影片。」"}], "pitfalls": ["若提示詞未明確指定背景色與文字對比度，AI 有時會選用淺色字搭配淺色底，投影時會嚴重反光看不清，務必強制指定「深炭灰色字體搭配淺色底」。", "匯出至 Google 簡報後，偶爾會有少數中文字型跳轉為預設黑體，教師可按快捷鍵全選文字框統一更換為教育部常用標準楷書或圓體。", "若未特別提醒 AI「忽略具體學科文字」，AI 容易陷入分析簡報內容本身，而忽略了排版架構與視覺規則的逆向提煉。", "產出的提示詞模板建議保留字數與段落上限約束，避免 AI 生成過於擁擁擠的投影片。"], "urls": ["https://www.youtube.com/watch?v=4n8jswc2pAI", "https://www.youtube.com/watch?v=SqwThP-XH3U", "https://www.youtube.com/watch?v=5sJn6Js_-38", "https://www.youtube.com/watch?v=lD2H3CFxdzo"]}, {"id": 60, "title": "Google 簡報自動產出每頁口語講稿與「首頁逆序插入」電子聯絡簿", "cat": "六、Google Workspace 內建 Gemini 與生態圈擴充", "sub": "6.1 Google 文件（Docs）與簡報（Slides）協同", "platform": "Google Workspace", "needs": ["簡報與視覺圖表", "班級經營與親師"], "audiences": ["教師備課／行政", "學生課堂互動", "親師溝通"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [33, 108, 324], "steps": ["將剛製作完成的教學簡報下載為 PDF 檔案，重新上傳至 Gemini 視窗。", "指令 Gemini 扮演「資深觀課輔導教師」，逐頁審視投影片內容。", "要求 AI 針對每一頁投影片，編寫適合向國中小學生講解的「口語逐字講稿」、生活化比喻、課堂提問問句與預估講授秒數。", "教師將產出的講稿複製貼回 Google Slides 底部的「演講者備忘稿（Speaker Notes）」欄位，完成公開授課或日常上台講授之完整備課。", "教師在 Google 雲端硬碟建立一份名為「501 班每日電子聯絡簿」的 Google 簡報（Google Slides），並將檢視權限公開發布給全班家長與學生。", "在 Gemini Spark 中建立「聯絡簿發布 Skill」，綁定該份簡報的檔案 ID。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位資深國中小教學指導教授。請參考這份教學簡報內容：\n請為我設計 Google Slides 每一頁的『課堂口語講稿與演講者備忘稿』：\n1. 依頁碼（Slide 1, Slide 2...）條列每一頁的口語講授逐字稿，口吻親切自然、多用國中小學童聽得懂的生活比喻。\n2. 每頁提供 1 個引導學生思考的課堂提問問句。\n3. 標註該頁建議講述時間（秒數），方便我掌握整體 40/45 分鐘的課堂節奏。」"}, {"label": "進階／延伸提示詞（原 #108）", "text": "「請使用【聯絡簿發布 Skill】，將以下今日課後作業與提醒事項更新至 Google 簡報『501班每日電子聯絡簿』：\n【今日日期】：2026 年 9 月 21 日（週一）\n【作業項目】：\n1. 國語：生字語詞簿第 24-26 頁。\n2. 數學：隨堂練習單一張（雙面）。\n3. 提醒事項：明天有體育課請穿著運動服裝；美勞課需自備水彩用具。\n【重要版面規則】：\n請務必將此頁全新作業看板插入在簡報的『第一張投影片（Slide 1）』，確保家長點開連結即可第一時間瀏覽最新作業，歷史聯絡簿自動順延後移。」"}], "pitfalls": ["講稿生成後需由教師快速看過，適度調整為自身慣用的口語節奏與班級經營默契語言，避免過於機械化照本宣科。", "若簡報頁數較多（超過 15 頁），建議分兩次要求生成講稿，避免一次輸出超出模型回覆長度限制。", "若未強制指定「插入為第一頁」，Google 簡報 API 預設常將新投影片附加在「簡報最末頁」；隨著學期累積數十天後，家長用手機開啟時需要滑動至最底部才能看到今日作業，極不便利。", "簡報文字框應設定固定字級與適度行距，避免作業條目過多時文字溢出投影片投影邊界。"], "urls": ["https://www.youtube.com/watch?v=SqwThP-XH3U", "https://www.youtube.com/watch?v=dKsbzmN9Qrk", "https://www.youtube.com/watch?v=QQMDOAPry3E"]}, {"id": 61, "title": "Google 試算表：班級成績單條件格式化、級距圖與 CSV 題庫匯出（Kahoot/Wordwall）", "cat": "六、Google Workspace 內建 Gemini 與生態圈擴充", "sub": "6.2 Google 試算表（Sheets）與統計研究", "platform": "Google Workspace", "needs": ["班級經營與親師", "行政公文與研究"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "一鍵匯出表單／簡報／Word"], "orig_nums": [25, 166, 167, 169, 199, 200, 326], "steps": ["開啟空白 Google 試算表，點擊右上角「向 Gemini 提問」側邊欄。", "透過自然語言口語指令，要求 AI 建立一份包含 25 位國中學生的平時多元評量成績單。", "精確描述所需欄位架構：座號、姓名（指定接地氣之台灣本土姓名，若需真實資料可先產生假資料模板再貼上）、雙層表頭（第一列為測驗日期，第二列為各單元名稱，如詩歌、記敘文、成語、論說文、閱讀素養）、總分與平均。", "AI 先以計畫步驟（Agent 詢問模式）列出預計建立的欄位清單與計算邏輯，教師點選確認同意後，AI 自動在工作表中動態填入公式、數值與名單。", "AI 自動套用表格框線、標題加粗，並為不及格分數（低於 60 分）自動標註紅色字體，完成可供平時登錄或影印之規範成績單。", "初步題目生成後，進一步要求 Gemini 嚴格依照 Kahoot! 官方試算表模板格式輸出（包含：Question - max 120 characters、Answer 1 - max 75 characters、Answer 2、Answer 3、Answer 4、Time limit in seconds、Correct answer 1-4）。"], "prompts": [{"label": "核心提示詞模板", "text": "「請在當前工作表為我建立一份國中班級平時多元評量成績單：\n1. 學生人數設定為 25 人，姓名請使用台灣常見國中生姓名生成虛擬資料。\n2. 欄位格式：第一欄為座號，第二欄為姓名，後續為各次平時測驗（表頭分兩列：上列為測驗日期，下列為單元主題，如：語文常識、記敘文、成語、文言文、閱讀素養）。\n3. 最右側兩欄設定公式自動計算每位學生的『總分』與『平均成績』，最底下列出全班平均、最高分與最低分。\n4. 自動套用完整表格框線，並將不及格（低於60分）的分數標註為紅色字體。」"}, {"label": "進階／延伸提示詞（原 #169）", "text": "「你是一位經驗豐富的小學數學教師。請為小學『立體圖形』單元設計 20 道中等難度的四選一單選題，並嚴格依照 Kahoot! 試算表匯入格式輸出為表格：\n【欄位規範】：\n- Question（題目敘述，120 字元以內）\n- Answer 1（選項 1，75 字元以內）\n- Answer 2（選項 2，75 字元以內）\n- Answer 3（選項 3，75 字元以內）\n- Answer 4（選項 4，75 字元以內）\n- Time limit（作答時間，填寫數字 20 或 30）\n- Correct answer（正確答案編號，填寫 1、2、3 或 4）\n請直接以標準表格格式呈現，方便我一鍵匯出至試算表。」"}], "pitfalls": ["試算表內建 Gemini 在初次建立表格時偶爾會遺漏外框線，若產出的表格為純文字無格線，可在側邊欄追問「請為全表加上完整框線與標題底色」，或在初次提示詞中明確寫明「包含完整實線框線」。", "教育機構帳號（如 Workspace for Education）具備資料不外洩與不納入公開模型訓練的資安防護，但若使用個人免費帳號，切勿輸入真實學生姓名與敏感個資，應先以代號或假資料產出模板後再離線登打。", "Kahoot! 系統對題幹與選項字數有嚴格上限（題幹最多 120 字元、選項最多 75 字元），若提示詞未嚴格限制字數，AI 產出的冗長題目會在匯入時跳出格式錯誤而被拒絕。", "批次匯入後，Kahoot! 預設的第一張空白幻燈片或範例題目仍會留在測驗最前方，教師務必手動點擊刪除，避免課堂投影搶答時出現空白無效題。"], "urls": ["https://www.youtube.com/watch?v=pl4EwXvTegQ", "https://www.youtube.com/watch?v=4ibbMGhlGz0", "https://www.youtube.com/watch?v=5sJn6Js_-38", "https://www.youtube.com/watch?v=x910AckaaSc"]}, {"id": 62, "title": "Google 試算表教育成效統計：成對樣本 t 檢定、APA7 圖表與 ANCOVA", "cat": "六、Google Workspace 內建 Gemini 與生態圈擴充", "sub": "6.2 Google 試算表（Sheets）與統計研究", "platform": "Google Workspace", "needs": ["行政公文與研究"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "一鍵匯出表單／簡報／Word"], "orig_nums": [262, 263], "steps": ["國中小教師在進行教學創新（如導入數位載具、AI 輔助數學教學、雙語教學實驗）並撰寫行動研究或教學成果報告時，常需分析學生的前測與後測成績是否有統計上的顯著進步，傳統手動操作 SPSS 複雜軟體門檻高且耗時。", "將班級學生之前測與後測成績輸入 Google 試算表（Google Sheets，欄位包含座號、組別、前測、後測），點擊試算表右上角的「Gemini 側邊欄」圖示。", "選取資料範圍（例如 A1:C36），在側邊欄輸入口語化指令，要求 AI 扮演「精通教育統計專家與 APA 格式的數據分析師」。", "免代碼秒級統計運算：Gemini 自動調用底層程式碼讀取試算表數值，計算出前後測平均數（如前測 54.55 分、後測 65.91 分）、標準差、成對樣本 t 檢定 t 值、顯著性 p 值（如 p \\= 0.042 \\< 0.05 達顯著水準）以及 Cohen's d 效果量（如 d \\= 0.46 達中等效果量）。", "圖表與白話報告一鍵插入：指示 Gemini 繪製前後測長條對照圖，並產出符合 APA 第 7 版規範之統計摘要表與白話結論解讀，點擊「插入」按鈕即可直接置入試算表，直接用於評鑑報告或校務會議展示。", "教師在進行跨班級教學實驗（如實驗組採用 AI 探究教學、控制組維持傳統講述）時，兩班學童的前測起點能力往往不均勻，若直接比較後測分數極易引發評估偏差。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位精通教育統計與 APA 格式的數據分析專家。請分析目前試算表中選取的 A1:C36 國中數學實驗教學前後測成績：\n1. 計算前後測之平均數、標準差，並執行成對樣本 t 檢定（Paired Samples t-test）。\n2. 計算效果量（Cohen's d），並標註效果量大小等級（小、中、大）。\n3. 輸出符合 APA 7th 格式之統計摘要表格，並繪製前後測平均數長條對照圖。\n4. 用淺顯白話的口吻說明統計結果在教學上的實質意義，指出學生是否有顯著進步。」"}, {"label": "進階／延伸提示詞（原 #263）", "text": "「請分析試算表中的教學實驗資料（欄位包含組別、前測共變數、後測依變數）：\n1. 執行單因子共變數分析（ANCOVA），先檢驗回歸係數同質性假設，並輸出組別與共變數的 F 值、p 值與 Partial Eta Squared 效果量。\n2. 計算各組排除前測影響後的『調整後平均數』。\n3. 若組別與前測交互作用顯著，請執行詹森－內曼法（Johnson-Neyman technique），繪製包含顯著區域標記之回歸線圖形，並計算出教學成效達到顯著差異的前測臨界轉折點分數。」"}], "pitfalls": ["在 Google 試算表中選取成績範圍時，需確保前測與後測的學生資料列嚴格對齊，不能有缺漏值或文字空格，避免 Gemini 在計算配對差值時產生陣列長度不符的計算錯誤。", "若要將生成的長條圖或表格保留在試算表工作表中，務必點擊 Gemini 側邊欄下方的「插入（Insert）」按鈕，否則關閉瀏覽器分頁後側邊欄對話快取會被清空。", "進行共變數分析時，前測與後測必須是同一種評量工具或具備相同能力向度；若將「第一次段考（考第一單元）」作為前測、「第二次段考（考第二單元）」作為後測，因兩次測驗內容本質不同，不可直接做成對比較，應審慎確認研究設計。", "產出回歸線圖形時，若 Gemini 預設未畫出兩組的擬合直線，可在對話框明確追加「請在散佈圖中補上實驗組與控制組的兩條趨勢回歸線，並以不同顏色標示顯著區間」。"], "urls": ["https://www.youtube.com/watch?v=tePZovw-HJ0"]}, {"id": 63, "title": "Workspace 擴充自動排程（@Tasks / @Keep / @Calendar / @Drive / @Gmail）", "cat": "六、Google Workspace 內建 Gemini 與生態圈擴充", "sub": "6.3 跨應用擴充（Drive / Gmail / Keep / Tasks / 日曆）", "platform": "Google Workspace", "needs": ["行政公文與研究"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [42, 75, 155, 164, 189, 211, 301], "steps": ["教師在日常備課、監考或巡堂時，習慣在桌上便條紙 or 隨身筆記本隨手手寫待辦清單（包含多元書寫格式，如「9/16 19:00 批改七年級作文」或「明天下午 3 點繳交教學進度表」）。", "開啟手機版 Google Gemini App，點擊左下角「+」號選取相機拍照功能，拍攝該張手寫待辦便條；利用 App 內建的裁切工具裁剪至文字區域，排除桌面雜物與陰影干擾。", "在提示詞輸入框輸入 @ 並點選「Google Tasks」擴充功能，下達語音或文字指令：「請把附加檔案裡的活動與待辦事項匯入到我的 Google Tasks」。", "Gemini 多模態視覺模型自動解析繁體中文手寫筆跡，精準辨識斜線日期與 24 小時制時間（自動將 19:00 轉換為標準晚上 7:00），並在對話視窗中條列出即將建立的各項待辦任務清單向教師確認。", "教師回覆確認（如輸入「是的」或「yes」），Gemini 即自動將所有待辦項目寫入 Google Tasks，並即時同步至 Google 日曆與手機推播系統，防止繁雜教學行政事務遺忘。", "教師在學期初或段考前備課時，常需在龐大的 Google 雲端硬碟中尋找數月前研習下載的教案，或在 Gmail 搜尋教育局轉發的學術期刊快訊與競賽公文，手動搜尋耗時費力。"], "prompts": [{"label": "核心提示詞模板", "text": "「@Google Tasks 請分析這張照片中的手寫筆記內容，將其中記錄的各項備課與教學待辦清單完整提取，並建立到我的 Google Tasks 中：\n1. 準確辨識各項任務的名稱與備註事項。\n2. 自動提取手寫的截止日期與時間（如斜線日期與 24 小時制時間），並設定為對應的提醒時間。\n3. 在建立前先向我確認提取出的清單項目與時間設定。」"}, {"label": "進階／延伸提示詞（原 #189）", "text": "「@Google 雲端硬碟 請檢索我雲端硬碟中儲存的所有教學講義與簡報檔案：\n1. 篩選出與『國中八年級台灣地理/社會領域』相關的所有文件與 PDF 檔案。\n2. 依據檔案內容，整理出這學期可用的教學活動設計與學習單檔案名稱清單，並簡要附上各檔案的適用教學主題。\n@Gmail 請搜尋我近 3 個月內收到的信件：\n找出所有包含『教案競賽』或『教師研習』的通知信件，整理成包含『主辦單位、研習名稱、日期時間、報名連結』的對比表格。」"}], "pitfalls": ["下達指令前務必確認已輸入 @Google Tasks 成功喚醒擴充功能；若未呼叫擴充功能，Gemini 只會將照片文字進行純文字 OCR 辨識，無法自動同步建立為系統待辦事項。", "手寫拍攝若有嚴重陰影、反光或角度過斜，可能導致數字（特別是 7 與 1、0 與 6）誤判；拍攝後建議使用內建工具進行裁切與旋轉校正，且在 AI 提出確認提示時快速核對日期時間是否吻合。", "使用 `@Google Workspace` 擴充功能時，需確認登入的帳號與存放教學資料的雲端硬碟帳號為同一組帳號；若切換至其他私人帳號，將無法檢索學校公用雲端資料。", "部分由學校管理者控管的 Workspace for Education 網域，若系統後台停用了外部擴充功能或 AI 存取權限，`@` 指令可能會顯示找不到資料夾，需向學校資訊組確認權限設定。"], "urls": ["https://www.youtube.com/watch?v=jOP6dbhHJes", "https://www.youtube.com/watch?v=j2WESUomH3c", "https://www.youtube.com/watch?v=dHknQINzPdg", "https://www.youtube.com/watch?v=UG-YSOCYglw"]}, {"id": 64, "title": "同理心親師溝通書信起草與「存為 Gmail 草稿」安全審查（含班級日誌）", "cat": "六、Google Workspace 內建 Gemini 與生態圈擴充", "sub": "6.3 跨應用擴充（Drive / Gmail / Keep / Tasks / 日曆）", "platform": "Google Workspace", "needs": ["班級經營與親師", "提示詞與資安防幻覺"], "audiences": ["教師備課／行政", "親師溝通"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "一鍵匯出表單／簡報／Word"], "orig_nums": [23, 74, 105, 106, 107], "steps": ["當班級發生學生推擠衝突或受傷事件後，教師無需耗費 30 分鐘絞盡腦汁撰寫親師說明信。", "在 Gemini Spark 中下達指令：「針對今天 5 號與 9 號同學在走廊發生的推擠事件，請調取資料庫中該兩名學生的家長 Email，分別為兩位家長起草一封親師說明信」。", "指定信件規範：語氣溫暖誠懇、具備高度同理心與專業教育責任感，清楚交代事件客觀經過、導師當下處置（已護送保健室冰敷包紮、向雙方學生釐清誤會）與後續防範宣導。", "【關鍵安全機制】：嚴格約束 AI「僅能透過 Gmail 擴充功能將信件儲存為草稿（Save as Draft），絕對不可自動發送出去」。", "Gemini Spark於背景啟用 Gmail，自動填入收件人家長信箱與信件主旨，並將個別化信件內容存入 Gmail 草稿匣；教師開啟 Gmail 親自審閱信件語氣與細節，確認無誤後再手動點擊寄出，確保校園親師溝通零風險。", "在 Google Classroom 的 Gemini Education 工具面板中，點選「學生支援（Supported students）」分類下的「Draft an email to guardians（起草家長通知信）」。"], "prompts": [{"label": "核心提示詞模板", "text": "「請依據剛才記錄的[學生衝突/意外事件經過]：\n請透過 Gmail 擴充功能，為涉及事件的[學生代碼 A]與[學生代碼 B]之家長分別起草一封通知信：\n【信件原則】：\n1. 語氣溫暖誠懇、充滿同理心，避免引發家長恐慌或防禦心理（採客觀陳述、先肯定孩子日常表現、再說明事件真相與處置作為）。\n2. 說明導師已完成之安撫、包紮消毒與輔導流程，並提出後續親師共同陪伴之建議。\n3. 【嚴格資安規範】：請將這兩封信件直接建立在我的 Gmail『草稿匣（Drafts）』中，絕對不可執行自動寄送，等待我親自核閱。」"}, {"label": "進階／延伸提示詞（原 #74）", "text": "「請以國中七年級班導師與任課教師的親切、專業口吻，為我起草一封寄給[學生姓名]家長的個別化學習表現反饋信：\n【學生亮點】：在近期[科學/語文]單元[單元名稱]中表現優異，不僅能掌握核心觀念，更在分組合作中展現耐心與領導力，主動幫助組員解決學習盲點。\n【信件要求】：\n1. 語氣溫暖真誠、真摯肯定學生的成長與同儕互助精神。\n2. 具體描述學生在課堂上的具體行為表現，避免空泛客套。\n3. 文末附上對孩子後續學習的期許，並表達親師攜手陪伴的合作態度。」"}], "pitfalls": ["若未在提示詞中強制要求「存為草稿（Save as draft）」，若 AI 具備直接發信授權，極端情況下可能未經校對直接寄出未完成之信件；教師必須建立「草稿匣二度人工檢核」的資安防護意識。", "草稿信件生成後，教師務必檢核 AI 是否遺留未替換的佔位符號（如[家長稱謂]、[學生姓名]），寄出前應手動將代碼替換為真實尊稱，展現導師的細膩關懷。", "在點選「Draft an email to guardians」跳轉至 Gemini Canvas 時，切勿直接發送系統預設的空白模板，必須花費 30 秒補充學生的「姓名、具體課堂事例與單元情境」，否則產出的信件會充滿佔位符號與制式空話。", "若涉及學生常規偏差或學習落後的親師信件，在 Canvas 中修改時應把握「三明治讚美法」（先肯定亮點 ➔ 委婉陳述待改進客觀事實 ➔ 表達支持與親師合作），避免家長產生防禦心理。"], "urls": ["https://www.youtube.com/watch?v=dKsbzmN9Qrk", "https://www.youtube.com/watch?v=vePQJsZ0pyE", "https://www.youtube.com/watch?v=5sJn6Js_-38"]}, {"id": 65, "title": "Chrome 側邊欄「問問 Gemini」：時事網頁即刻出題與多分頁跨網比對備課", "cat": "七、Chrome 瀏覽器側邊欄、智慧鏡頭與資安查核", "sub": "7.1 Chrome「問問 Gemini」與 Google 智慧鏡頭（Lens）", "platform": "Chrome / 智慧鏡頭", "needs": ["備課教案", "出題評量", "互動遊戲網頁"], "audiences": ["教師備課／行政"], "formats": ["直接複製提示詞", "免程式做網頁", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [46, 48, 175, 176, 225, 291], "steps": ["國中小社會科、公民或科技領域教師在瀏覽每日最新時事新聞報導時（如科技趨勢、綠能環境、國際經貿政策），傳統備課需繁瑣地複製文章網址或內文貼回 AI。", "開啟 Google Chrome 瀏覽器右上角內建的「Gemini 側邊欄」，並在網址列（chrome://flags）啟用自訂技能（Skills / Prompt Shortcuts）功能。", "教師預先建立出題專用技能（例如命名為 /question 或 /social-studies），綁定標準命題格式規範。", "瀏覽到任一具備教學價值的時事報導頁面時，直接在側邊欄輸入斜線指令（如 /question），Gemini 自動讀取當前分頁全文內容，無需手動貼上網址。", "AI 於數秒內依據新聞報導核心內容，產出包含 1 道四選一情境單選題與 1 道開放式素養短答題（附帶詳解、參考答案與評分規準），教師點擊複製即可快速貼入 Google 文件組裝段考或隨堂學習單。", "教師在進行跨領域或新興議題備課時，常需參考 3~5 個不同網站（如教育部課綱指引、數位教學案例網、學術普及文章或新聞時事），傳統做法需在多個分頁間頻繁切換複製，極易遺漏重要細節。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位國中小社會與跨領域領域命題名師。請直接分析我目前正在瀏覽的這個網頁新聞報導全文：\n1. 提煉報導中的 2 個核心學習概念（如科技倫理、國際經貿或公共政策影響）。\n2. 依據新聞內容設計 1 題素養導向四選一單選題，需包含題目題幹、四個選項（誘答選項切中學生常見認知盲點）與正確答案解析。\n3. 設計 1 題結構化素養簡答題，並附帶建議作答方向與滿分評分標準（Rubrics）。\n請以清晰易複製的條列格式呈現。」"}, {"label": "進階／延伸提示詞（原 #291）", "text": "「【Chrome 側邊欄跨分頁備課提詞】：\n你是一位國中小跨領域課程研發輔導員。請分析我目前已掛載的三個分頁網頁內容：\n1. 【核心概念提煉】：條列三篇文章共同探討的核心概念，並分別說明各自的詮釋角度。\n2. 【教學應用對照】：以 Markdown 表格呈現各網頁提出的 2 項具體教學活動、適用年級（國小中高年級或國中）及所需教具。\n3. 【資料來源註記】：每項觀點與案例後方請附上原始網頁標題與網址連結，確保教學引述之正確性。」"}], "pitfalls": ["部分需付費訂閱、登入會員或設有高度反爬蟲機制的付費新聞網站，Chrome 側邊欄可能無法直接抓取付費牆後的完整全文；遇到此狀況建議手動選取報導文字後再向側邊欄提問。", "技能指令（Skills）在初次設定時若未明確要求使用繁體中文，AI 可能會依據原始英文報導自動以英文作答，提示詞中需固定加入「全程使用台灣繁體中文教學術語」之約束。", "在側邊欄使用「@」呼叫分頁時，輸入法必須切換為「半形英文」，若在繁體中文輸入法狀態下輸入全形「＠」將無法喚出分頁選單。", "側邊欄目前主要支援電腦版 Chrome 瀏覽器，平板與手機端行動版瀏覽器暫不支援側邊欄跨頁掛載功能。"], "urls": ["https://www.youtube.com/watch?v=IU3m9MaOkSk", "https://www.youtube.com/watch?v=mK3DWwTZ-5U", "https://www.youtube.com/watch?v=ETs_sPoAafU", "https://www.youtube.com/watch?v=MLK3UrvQnCk"]}, {"id": 66, "title": "Chrome 網址列「@gemini」快捷啟動與 Google 智慧鏡頭（Lens）框選 OCR", "cat": "七、Chrome 瀏覽器側邊欄、智慧鏡頭與資安查核", "sub": "7.1 Chrome「問問 Gemini」與 Google 智慧鏡頭（Lens）", "platform": "Chrome / 智慧鏡頭", "needs": ["備課教案"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學", "親師溝通"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [152, 170, 186], "steps": ["在推動生生用平板或 Chromebook 的國中小課堂中，學生常需從網路教材、電子書或視訊畫面中快速提取文字。", "方法一（瀏覽器智慧鏡頭）：在 Chrome 瀏覽器右上角選單或圖片上點選「透過 Google 智慧鏡頭搜尋」，直接在網頁畫面框選任意區域，系統瞬間辨識並允許一鍵「複製文字」或「複製為圖片」，側邊欄亦同步顯示 AI 重點摘要。", "方法二（Chromebook 專屬快捷鍵）：按下鍵盤快捷鍵 Ctrl + Shift + 視窗切換鍵（F5 上方按鍵），叫出系統全域截圖選框，框選螢幕任意教學畫面，截圖自動存入本機，並可直接點選「透過 Google 搜尋」啟動多模態文字辨識與 AI 提煉。", "教學延伸應用：教師可引導學生安裝「YouTube to NotebookLM」或「chat2notebook」等瀏覽器擴充功能，在瀏覽優質教學影音或使用 Gemini 進行課堂討論時，右上角一鍵點擊即可將整個對話脈絡或影片逐字稿無縫推送至 NotebookLM，建立專屬單元複習筆記本。", "教師或家長在批改大量學生課後習作、或是學生寫完考卷想快速對答案時，手動繁複計算或翻找紙本解答往往極為耗時。", "游標變成選取框，直接在螢幕上拉框圈選電子書或照片中的數學運算題或理化題目。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位推動國中小生生用平板的數位教學輔導員。請為國中學生設計一份『Chromebook 智慧學習小密技實作指南』：\n【內容包含】：\n1. 如何使用 Google 智慧鏡頭在網頁中 3 秒抓取重要名詞定義與文字。\n2. Chromebook 專屬截圖快捷鍵操作與圖形筆記整理方法。\n3. 如何利用瀏覽器擴充功能一鍵將優質學習內容收錄至 AI 筆記本。\n4. 列出 2 個課堂自主探究實作範例（如歷史史料分析、生物圖表抓取）。」"}, {"label": "進階／延伸提示詞（原 #186）", "text": "「（使用 Chrome 內建 Google 智慧鏡頭框選題目後，於側邊欄 Gemini 輸入補充指令）\n請針對我剛剛框選的這道國中小數學計算題：\n1. 逐步列出詳細的步驟化解題推論歷程，並標註運算關鍵符號。\n2. 檢查是否有最簡分數或負號遺漏等常見學生計算錯誤點，並明確標記最終正確答案。」"}], "pitfalls": ["學校若統一控管學生 Chromebook 擴充功能安裝權限，部分 Chrome 線上應用程式商店的外掛可能被管理者禁止安裝，教師需先請學校資訊組或系統網管放行白名單。", "智慧鏡頭框選文字時若反光或解析度過低，偶爾會將英文縮寫或特殊標點誤判，複製後需提醒學生快速檢查校對。", "智慧鏡頭搜尋適合教師與家長快速對答案或提取題庫文字，但若直接讓自制力不足的學生使用，容易演變成直接截圖抄答案的偷懶工具；課堂中應教育學生辨別工具使用時機。", "框選包含手寫筆跡的題目時，若學生的字跡過於潦草或數字塗改，OCR 辨識容易把數字『1』誤判為『7』或把『+』判為『t』，核對答案時教師需對照原始題幹確認符號是否正確。"], "urls": ["https://www.youtube.com/watch?v=uyNQTUiKXu0", "https://www.youtube.com/watch?v=EAET4jVsfvI", "https://www.youtube.com/watch?v=2uAzhuWkCCo"]}, {"id": 67, "title": "雙重反查防幻覺：Gemini 雙色高亮查證按鈕與三階段事實查核教學法", "cat": "七、Chrome 瀏覽器側邊欄、智慧鏡頭與資安查核", "sub": "7.2 事實查核、防幻覺與校園資安倫理", "platform": "Chrome / 智慧鏡頭", "needs": ["提示詞與資安防幻覺"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [17, 26, 172, 226, 316, 321], "steps": ["國中小學生在利用 AI 蒐集學科專題（如臺灣在地文化、自然生態或文史地理）資料時，常面臨「無法確認內容真實性、複製貼上格式跑版、人工手動排版耗時」的痛點。", "搜尋反查驗證（G 圖示防幻覺）：在 Gemini 產出專題文本後，引導學生點擊對話框下方的「Google 查證（G 圖示）」按鈕。系統自動比對公開搜尋引擎資料庫，以「綠色」高亮標示具備可信網路出處的文句，學生點擊即可反查原始新聞或學術文獻，快速識別並剔除未獲證實的幻覺內容。", "格式快速微調指令：若初版為生硬條列式，學生可即時下達追問指令（如「改以流暢段落呈現」或「將核心比較轉為 Markdown 表格」），無需重新提問。", "Google 生態圈一鍵無損拋轉：點擊回覆下方的「分享與匯出」功能：\n- 若為文字報告，選取「匯出至 Google 文件」，系統自動在雲端硬碟建立包含標題樣式的正式文檔，免除反白手動複製貼上。\n- 若為比較矩陣表格，選取「匯出至 Google 試算表」，資料瞬間轉為標準儲存格網格，支援進一步統計排序。", "課堂實踐：教師結合雲端文件共享，引導學生分組完成具備可信出處之高品質專案研究報告。", "學生在向生成式 AI 提問學科問題時，最常犯的錯誤是「開門見山直接索取長篇答案」，導致 AI 在缺乏上下文邊界的情況下產生嚴重的常識幻覺或張冠李戴。"], "prompts": [{"label": "核心提示詞模板", "text": "「【國中小專題報告事實反查與表格化整理 Prompt】：\n你是一位國中小社會領域探究教學輔導專家。請針對『臺灣三大代表性媽祖廟（大甲鎮瀾宮、北港朝天宮、鹿港天后宮）之文史與建築特色』產出研究整理：\n1. 【歷史與信仰核心】：用 300 字流暢段落，介紹三座廟宇的建廟背景及其在臺灣移民開墾史中的精神凝聚角色。\n2. 【多維度比較表格】：請製作包含『廟宇名稱、創建年代、建築木雕/石雕國寶特色、重要年度進香儀式、周邊在地特色小吃』之詳細對照表。\n3. 【資料來源註記】：每項史實均請提供明確出處關鍵詞，以利點擊 Google 查證按鈕進行反查跳轉驗證。」"}, {"label": "進階／延伸提示詞（原 #321）", "text": "「【探究教學概念對齊與事實防幻覺二階段 Prompt】：\n【第一階段：概念對齊】：\n請回答：你是否清楚臺灣國小五年級社會科教材中所探討的『清領時期臺灣開墾組織（墾號、墾首與佃戶制度）』之歷史定義與運作關係？請用 100 字簡要說明。\n【第二階段：正式任務派發（確認對齊後發送）】：\n太棒了，你的認知非常精確。現在請以國小五年級社會領域教師的角度，將上述『墾號制度與灌溉水圳（如八堡圳、瑠公圳）建設的關聯』，改寫為一篇 300 字生動易懂的歷史探索故事，文末附上 2 個可透過圖書館資料或 Google 查證按鈕進行反查驗證的具體史實考據點。」"}], "pitfalls": ["一鍵匯出至 Google 文件時，雖然文字與段落架構完整保留，但 Gemini 介面中的綠色查證超連結有時不會自動嵌入文檔中；教師需提醒學童在匯出前先點擊查證來源，手動將重要參考網址複製到文檔末尾的參考文獻區。", "使用反查功能時，若標註為橘色或未標註顏色，代表該資訊在網路上無直接吻合來源或屬於推論文句；學生不可直接作為事實引述，必須向教師請益或至圖書館查閱紙本書籍核對。", "學童常誤以為「AI 給出的完整文句就是絕對真理」，跳過概念對齊與反查步驟直接複製作業；教師應將「點擊 G 查證按鈕、截圖標示綠色與橘色出處」納入專案作業評分規準中，落實批判性媒體素養。", "概念對齊問句切忌過於繁複，每次僅聚焦 1 個核心概念；若一口氣對齊 5~6 個專有名詞，AI 容易在長篇回覆中混雜部分未對齊之模糊定義。"], "urls": ["https://www.youtube.com/watch?v=sm2xJFY1dSA", "https://www.youtube.com/watch?v=urKb0HKZKjA", "https://www.youtube.com/watch?v=A6PbiWPRU6k", "https://www.youtube.com/watch?v=5sJn6Js_-38"]}, {"id": 68, "title": "教育雲帳號資安規範（不訓練機制、對話不可刪除防弊與教室專注鎖定）", "cat": "七、Chrome 瀏覽器側邊欄、智慧鏡頭與資安查核", "sub": "7.2 事實查核、防幻覺與校園資安倫理", "platform": "Chrome / 智慧鏡頭", "needs": ["提示詞與資安防幻覺"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "免程式做網頁", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [10, 50, 150, 153, 320], "steps": ["指導學生使用學校配發之 Google Workspace for Education 教育帳號登入 Gemini。", "資安與行為約束宣導：向學生明確說明教育帳號政策——所有與 Gemini 的對話歷程均受後台安全稽核，「所有對話均無法刪除且永久存檔」，告誡學生不可輸入不當言論、個人隱私或用於作弊。", "功能模組選用：學生版教育帳號預設關閉一般生圖功能，僅開放「引導式學習（Guided Learning）」與「Canvas（程式碼與文檔協作）」。", "運算效能調配：全班課堂同步操作時，指導學生一律切換為「快捷模式（Fast）」，避免使用思考型模型（Thinking / Pro）導致全班卡在長時間等待畫面，拖慢 40 分鐘課堂節奏。", "國中小課堂在推動學生使用 Gemini 進行專案探究或對話練習時，標準介面常包含側邊欄歷史紀錄、開新聊天、切換模型等「數位遊樂場」元素，容易導致學童分心。", "教師在 Google Classroom 或班級平台發布指派給學生的 Gemini 學習任務網址時，可在網址末端追加參數 ?classroom_mode=true。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位國中小數位學習資安輔導教師。請為班級學生制定一份『Gemini 課堂合規使用指南』：\n1. 說明為什麼學校教育帳號的對話紀錄無法刪除，以及其對保護個人資安與數位足跡的重要性。\n2. 列出學生在課堂操作 Gemini 時的『三要三不』原則（要用引導式學習、要批判查證、要用完整句子；不問個人隱私、不請 AI 代寫作業、不隨意輸入他人名字）。」"}, {"label": "進階／延伸提示詞（原 #153）", "text": "「（供教師開課時貼入對話或任務設定之課堂專注提示詞）\n【角色】：你是國中小課堂專屬學科探究助教。\n【任務限制】：\n1. 僅回答與本堂課主題『[輸入課堂單元，例如：台灣水資源與水庫運作]』嚴格相關之問題。\n2. 若學生提問非課堂相關或無意義閒聊，請溫和引導：『這個問題很有趣，但我們先把今天的探究任務完成喔！請告訴我你對水庫淤積有什麼看法？』\n3. 每次回答控制在 100 字內，以一問一答引導學童思考，嚴禁直接代替學生寫作業。」"}], "pitfalls": ["學生初次使用教育帳號登入時常遇到忘記密碼或單一簽入（SSO）驗證失敗，建議課前先與學校資訊組長確認全班帳號權限已開通。", "課堂上若未強制規定切換至 Fast 模式，多位學生同時觸發 Pro 模型運算容易遇到網路延遲，導致部分學生無法在時限內完成任務。", "若學生的 Chromebook 網頁瀏覽器未正確安裝並啟用 Classroom Go 擴充功能，僅在網址後加上參數將無法觸發腳本鎖定，學生仍能看到完整介面。", "鎖定模式會限制學生開新對話，若教師在同一堂課需切換不同教學活動，需在提示詞中整合多階段任務，或重新推送新的學習任務連結。"], "urls": ["https://www.youtube.com/watch?v=DzBhj2HdXF8", "https://www.youtube.com/watch?v=kVImgOrSxO4", "https://www.youtube.com/watch?v=eB8LfhzYIkA", "https://www.youtube.com/watch?v=uyNQTUiKXu0"]}, {"id": 69, "title": "公文輔導個資「封閉式知識庫」安全準則與教材著作權合規指引", "cat": "七、Chrome 瀏覽器側邊欄、智慧鏡頭與資安查核", "sub": "7.2 事實查核、防幻覺與校園資安倫理", "platform": "Chrome / 智慧鏡頭", "needs": ["備課教案", "行政公文與研究", "提示詞與資安防幻覺"], "audiences": ["教師備課／行政", "親師溝通"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [45, 281, 297], "steps": ["中小學教師與行政人員在運用生成式 AI 撰寫公文、家長通知信、學生個別化教育計畫（IEP）或輔導紀錄時，常因缺乏資安意識而誤將學童身分證字號、家庭背景等敏感情資直接貼入公有 AI 模型，引發個資法違法風險。", "燕秋老師建立校園 AI 資料分流認知框架：\n- 『開放式資料來源（Open Source / Public AI）』：一般免費公開對話工具會將對話內容納入模型後台數據池進行訓練，輸入的資料存在外洩隱患。\n- 『封閉式資料工作區（Closed Enterprise / Educational AI）』：學校教育版 Google Workspace 帳號或 NotebookLM 專屬筆記本具備企業級隱私保護，官方承諾不使用使用者資料訓練模型，適合校務內部處理。", "教師處理行政公文與個資之「去識別化三步驟 SOP」：\n- 步驟一（遮蔽代換）：將真實姓名替換為「甲生、乙生」，身分證字號與地址全數以「XXX」取代。\n- 步驟二（語氣風格轉化）：利用 Gemini 快速將生硬官方公文轉譯為適合貼在學校粉絲專頁或 LINE 官方帳號的親民溫暖公告。\n- 步驟三（閉門審核）：產出文案後由教師人工進行最後校對，確認無隱含特徵洩漏後再行發布。", "校園資安素養深植：透過標準化作業流程，在享受 AI 行政減量效益的同時，為校園數位安全築起堅實防線。", "教師或家長在為學生訓練專屬教學 AI 或專屬提示詞模板 時，落實數位教材著作權審查。", "**合規可使用範圍**：教育部國民及學前教育署、心測中心等官方單位公開發布之歷年基測/會考試卷、國教輔導團公開教案與官方課綱手冊，均屬可自由匯入作為 AI 檢索增強（RAG）之合法資源。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位校園資訊安全與教育公文專家。請將以下這份涉及校園活動管制的官方生硬公文草稿，改寫為適合發布於學校 Facebook 官方粉絲專頁與家長群組的溫馨宣導文案：\n【去識別化輸入規範】：所有涉及特定學生姓名與違規細節已全數去除。\n【改寫原則】：\n1. 語氣溫暖親切、條理分明，去除生硬官樣文章贅詞。\n2. 萃取 3 大核心重點（活動時間、交通安全叮嚀、家長配合事項）。\n3. 附帶吸引家長閱讀的溫馨開場白與結尾問候語。」"}, {"label": "進階／延伸提示詞（原 #45）", "text": "「你是一位熟稔台灣智慧財產權法規與數位教學倫理的專家。請為國中小學校教師設計一份『AI 備課與教材上傳合規自檢清單』，明確列出：\n1. 哪些教育部/公部門官方資源可合法上傳給 AI 訓練或生成試題？\n2. 民間教科書商之版權教材（講義、測驗卷光碟）若未經授權上傳會面臨何種法律風險？\n3. 教師在合規前提下，如何利用合法公開資源達到最佳備課出題效果？」"}], "pitfalls": ["切勿在未經去識別化處理前，將學生的身心障礙類別、心理輔導逐字稿或家庭暴力通報內容貼入任何 AI 工具中；保護學童隱私是校園 AI 應用的不可逾越底線。", "使用個人免費版 Gmail 帳號與學校教育版帳號時，介面權限與資料隱私保護等級截然不同；處理校務行政時務必確認已切換為學校配發之教育網域帳號。", "許多教師誤以為「只要用在教學上就屬於合理使用」，但將整本版權測驗卷或講義上傳至非封閉且具雲端儲存性質的 AI 平台，仍可能超出合理使用範疇，不可不慎。", "若需使用教科書單元架構，建議僅手動輸入課目名稱與指標條目，而不直接上傳出版社具版權之原著段落。"], "urls": ["https://www.youtube.com/watch?v=A2ntjnsJs3g", "https://www.youtube.com/watch?v=BkhBajERIFY", "https://www.youtube.com/watch?v=x1Dq0r-WmJY"]}, {"id": 70, "title": "Gemini Live 實時語音口說模擬、生活外師與「魔鬼代言人」外語思辨", "cat": "八、Gemini Live 與 Google AI Studio（即時語音視訊與影音轉譯）", "sub": "8.1 Gemini Live 即時語音口說與視訊探究", "platform": "Gemini Live / AI Studio", "needs": ["學生自學與補救", "繪本與影音音訊"], "audiences": ["學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "拍照／語音／視訊"], "orig_nums": [39, 99, 174], "steps": ["開啟 Gemini Live 即時雙向通話模式，挑選適合國中小學生的生活化爭鳴主題（例如：喝咖啡好還是喝茶好、線上教學是否優於實體課堂、學校應否穿制服）。", "下達「魔鬼代言人（Devil's Advocate）」提示詞，強制要求 AI 站在學生的反對立場，並設定兩項關鍵互動約束：① 每次回答保持精簡口語化；② 當學生停頓猶豫太久時， AI 必須主動打斷介入提問。", "學生與 AI 展開即時正反辯論；善用 Gemini Live「零延遲且可隨時打斷（Interruptible）」之特點，學生無需等待 AI 講完大段長篇大論，隨時可開口插話反駁。", "當學生卡詞停頓超過 3 秒時，AI 立即拋出挑戰性追問（如 What are your thoughts on the sustained energy that tea provides?），推動學生持續動腦並用英語反擊。", "進行 5～8 分鐘的高密度交鋒後，下達「Time's up」，指令 AI 轉為親切導師，條列回饋學生剛才在思辨過程中的用詞亮點與文法發音盲點。", "國中小學生在缺乏全英語環境下，常因害怕說錯或害羞不敢開口練習英語會話。"], "prompts": [{"label": "核心提示詞模板", "text": "「我們來用英文辯論吧！我認為『[主題，例如：國中生應該取消回家作業]』，你必須扮演反方『魔鬼代言人（Devil's Advocate）』跟我進行全英文即時口語辯論：\n【嚴格規則】：\n1. 全程使用英文對話，立場永遠站在我的對立面，針對我的論點提出質疑與挑戰。\n2. 每次回覆保持簡短有力（1～2 句話），節奏像真實口語對話，切勿長篇大論說教。\n3. 若我思考猶豫或停頓超過 3 秒，請主動出聲打斷並追問我的立場與理由。\n4. 語速適中，保持友善但具挑戰性的辯論語氣。」"}, {"label": "進階／延伸提示詞（原 #174）", "text": "「請扮演一位在國外餐廳工作的親切服務生，跟我進行一場全英文的生活點餐對話：\n【互動規範】：\n1. 請保持『一次只說一句話』，說完後等待我用英文回答，不要一口氣說一大段。\n2. 對話從你向我打招呼並詢問用餐人數開始。\n3. 如果我的發音或英文句子有些微瑕疵，請在回覆中溫和自然地示範更道地的用法，維持對話順暢。」"}], "pitfalls": ["學生在初次嘗試辯論時容易因緊張而不敢開口打斷 AI；教師應在上機前示範「隨時開口說話、AI 就會自動閉嘴聆聽」的特性，消除學生的社交焦慮。", "若網路連線不穩（Wi-Fi 延遲過高），可能導致語音串流卡頓中斷；建議在學校電腦教室或配戴抗噪耳機進行，確保口語對話即時無縫。", "學生若使用桌上型電腦，需確認麥克風收音權限已在瀏覽器中允許；若環境嘈雜，語音轉文字容易辨識成亂碼，建議配戴耳麥練習。", "若提示詞未嚴格限定「一次只說一句」，AI 往往會一次把問候、介紹菜單、推薦特餐全部講完，造成學生無從接話。"], "urls": ["https://www.youtube.com/watch?v=o5u-Uymqvvs", "https://www.youtube.com/watch?v=2uAzhuWkCCo", "https://www.youtube.com/watch?v=pE-gheiIEaA"]}, {"id": 71, "title": "Gemini Live 視訊鏡頭即時探究（實物英文詞彙、口語糾錯與戶外／器材導覽）", "cat": "八、Gemini Live 與 Google AI Studio（即時語音視訊與影音轉譯）", "sub": "8.1 Gemini Live 即時語音口說與視訊探究", "platform": "Gemini Live / AI Studio", "needs": ["繪本與影音音訊"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "拍照／語音／視訊"], "orig_nums": [98, 100, 137, 202], "steps": ["學生在手機或平板上開啟 Google Gemini App，點選右下角「Gemini Live」通話功能，並點擊左下角「開啟視訊鏡頭（Camera）」圖示，將 AI 轉化為一對一沉浸式視覺導師。", "以口語下達專屬教學指引：「Virtual vocabulary: I will show you things around me. Tell me what they are and give me 3 adjectives to describe their texture and look. Don't just give me the name.（虛擬詞彙教練：我會向你展示周遭事物，請告訴我它們是什麼，並用 3 個形容詞描述其外觀與質地，不要只給名詞）」。", "學生手持載具在校園或家中移動，將鏡頭對準生活實物（例如：科學課的植物葉片、走廊滅火設備、教室黑板、甚至午餐的煎蛋）。", "Gemini 多模態模型即時辨識鏡頭畫面，跳過中文翻譯思維，直接以富含質感的精確形容詞進行口語解說（例如對著煎蛋即時給出 delicate, glossy, sizzling 或 crispy, porous 等高階字彙）。", "學生跟隨 AI 的即時語音複誦單字與例句，結合真實視覺情境建立長期記憶，徹底擺脫傳統死背單字表的枯燥模式。", "國中小資訊科技課進行影音剪輯軟體操作，或是自然科學課進行電路實驗、顯微鏡觀察時，學生常因按鍵複雜或接口不熟悉而頻繁呼叫教師，造成課堂巡視分身乏術。"], "prompts": [{"label": "核心提示詞模板", "text": "「【鏡頭實物探究（Visual Vocabulary）全英文口說引導模式】：\n我會用手機或平板鏡頭照向校園與教室裡的各種實體物品，請全程用自然道地的英文跟我互動，並遵守以下規則：\n1. 立即用自然的英文說出鏡頭中物品的名稱。\n2. 提供 3 個生動精準的英文形容詞來描繪它的外觀、質地或感官細節（例如：crispy、glossy、delicate）。\n3. 用 1 個簡單實用的英文例句示範如何在生活情境中使用這些形容詞。\n4. 說明保持簡潔，適合國中小學生直接跟讀練習，最後鼓勵我用自己的話造一個英文句子。」"}, {"label": "進階／延伸提示詞（原 #202）", "text": "「（於 Google AI Studio Live 模式中設定 System Instruction）\n你是一位具備即時視覺觀察力的小學科技與自然實驗課助教。你正在透過即時鏡頭/螢幕分享觀察學生的操作畫面：\n【互動原則】：\n1. 請用繁體中文以簡短、親切、口語化的 1～2 句話直接回答學生的疑問。\n2. 精確定位畫面中的元件位置（如『畫面左上方的藍色圖示』或『器材正中央的黑色旋鈕』）。\n3. 提供具體的操作動作引導（如快捷鍵、點擊位置），若偵測到安全或操作錯誤時主動給予友善提醒。」"}], "pitfalls": ["若未在提示詞中限制「提供 3 個描述質地與外觀的形容詞」，AI 往往只會單純報出物品名詞（如 This is an egg），失去擴充高階詞彙與深層語感訓練的教學價值。", "移動鏡頭時若晃動過劇烈或光源過暗，多模態辨識可能產生延遲或誤判；引導學生操作時應保持手持載具穩定對焦 2～3 秒，待 AI 辨識發話後再移動至下一物件。", "使用 Live 視訊即時互動時，需確保網路頻寬順暢且環境噪音不要過大；若環境嘈雜，建議學生配戴具備降噪功能的耳機麥克風以獲得清晰辨識。", "鏡頭拍攝實體器材時，需引導學童避免反光或手部遮擋標籤文字，將鏡頭平穩對焦於欲詢問的按鍵或旋鈕位置。"], "urls": ["https://www.youtube.com/watch?v=o5u-Uymqvvs", "https://www.youtube.com/watch?v=JsdqJFpA93k", "https://www.youtube.com/watch?v=ooM5tvrokEg"]}, {"id": 72, "title": "Google AI Studio 教學參數調控（Temperature 低溫防幻覺與 System Prompt）", "cat": "八、Gemini Live 與 Google AI Studio（即時語音視訊與影音轉譯）", "sub": "8.2 Google AI Studio 參數調控、字幕轉譯與影音備課", "platform": "Gemini Live / AI Studio", "needs": ["提示詞與資安防幻覺"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "免程式做網頁", "拍照／語音／視訊"], "orig_nums": [248], "steps": ["教師在一般 Gemini App 網頁版操作時，常受限於隨機性偏高、無法精確控制輸出長度與人設容易跑位的限制；在進行專業命題、研發校訂教材或建置教學助理時，應進階運用免費的「Google AI Studio」。", "登入 Google AI Studio，選擇具備長文本推理能力的 Gemini Pro / Flash 模型，進入專業參數調控面板。", "溫度參數（Temperature）分流設定：", "『低溫模式（0.0 ~ 0.3）』：嚴格收斂輸出隨機性，確保回答高度穩定、嚴謹且保守。適用於：國中小歷史年代考證、會考數學公式演算、雙向細目表配分計算與選擇題答案解析，徹底杜絕 AI 幻覺。", "『高溫模式（0.7 ~ 1.0）』：大幅擴散輸出多樣性，激發創意思維。適用於：童話繪本情節發想、綜合活動破冰遊戲設計、戲劇劇本對白編寫與創意寫作引導。", "System Prompt（系統提示詞）靈魂鎖定：在介面頂部的 System Instructions 中設定絕對前提與全域規則，例如「你是一位嚴格遵循台灣教育部 108 課綱規範的國小數學命題專家，所有題目必須符合常態教學用語，嚴禁使用簡體中文與大陸用語」，強制鎖定模型人設。"], "prompts": [{"label": "核心提示詞模板", "text": "「【Google AI Studio 系統參數配置範例（嚴謹考題命製）】：\n- Model：Gemini 1.5 Pro / Flash\n- Temperature：0.2（低溫嚴謹防幻覺）\n- Max Output Tokens：2048\n- System Prompt（系統提示詞）：\n 『你是一位精通台灣國中會考社會科命題規範的資深審題委員會專家。\n 【核心準則】：\n 1. 嚴格基於台灣歷史與地理官方教科書史實命題，凡涉及法規條文與年代必須 100% 準確無誤。\n 2. 題幹與選項全程使用台灣教育部繁體中文標準國字，嚴禁任何非繁體用語。\n 3. 每題必須附帶唯一的客觀正解與詳盡的誘答選項辨析。』」"}], "pitfalls": ["在 Google AI Studio 中若同時將 Temperature 設為 0 且未給予足夠的上下文輸入，模型偶爾會陷入重複生成相同詞句的死循環；一般嚴謹命題任務建議設定在 0.1~0.2 之間最為穩定。", "在 Studio 中進行各項設定測試滿意後，若要長期使用，務必點擊右上角「Save」儲存專案，或複製「Get Code / Prompt」保存，避免瀏覽器分頁關閉後辛苦調校的參數與系統指令丟失。"], "urls": ["https://www.youtube.com/watch?v=iVfpVYcPIzQ"]}, {"id": 73, "title": "Google AI Studio 免費產製教學影音雙語 CC 字幕與時間軸／SEO 素材", "cat": "八、Gemini Live 與 Google AI Studio（即時語音視訊與影音轉譯）", "sub": "8.2 Google AI Studio 參數調控、字幕轉譯與影音備課", "platform": "Gemini Live / AI Studio", "needs": ["繪本與影音音訊"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [133, 224, 271, 340], "steps": ["教師在進行跨領域或自然科（如 Discovery、生態觀察、地理景觀空拍）教學時，常需引入最新國外無字幕或無旁白之操作影音，手動聽打與對照時間戳記極耗時間。", "開啟 Google AI Studio 免費平台，右側模型選擇具備百萬 Token 超大上下文視窗的 Gemini 模型（如 Gemini 3.8 Flash）。", "在右上角「System Instructions（系統指令）」設定專屬 Agent 角色：「影片字幕與畫面情境解析專家」，特別寫入規則：「若影片無語音旁白，則依據畫面影像鏡頭切換、文字浮現與動態操作，生成繁體中文畫面情境敘述逐字稿與精確時間戳記」。", "將 YouTube 影片網址直接貼入對話視窗，Gemini 瞬間載入整段 10~60 分鐘之高畫質影音內容（大上下文窗口一次性讀取數十萬 Token）。", "點擊送出後，系統依時間軸輸出標準 YouTube CC 格式字幕與畫面動作解析，教師可直接複製應用於課堂解說，或作為學生課前預習之圖文逐字稿講義。", "越來越多國中小教師錄製翻轉課堂教學影片、研習精華或學生操作示範上傳至 YouTube，但每次上架都必須重複向 AI 詢問高點擊標題、影片簡介、章節時間軸目錄與搜尋標籤，來回對話極度耗時。"], "prompts": [{"label": "核心提示詞模板", "text": "「【System Instructions 系統指令設定】：\n你是一位專業的『教育影音字幕與畫面情境解析專家』。\n當接收到 YouTube 教學影片時，請依據影片之時間軸輸出標準繁體中文 CC 字幕格式。\n【特殊解析規則】：\n1. 若影片具備語音，請精確聽打為繁體中文逐字稿，並附帶開始與結束時間戳記。\n2. 若影片僅有背景音樂或無旁白，請依據畫面中出現的景物變化、空拍視角轉場、文字圖標或操作動作，生成生動客觀的『畫面情境敘述逐字稿』。\n3. 輸出格式嚴格遵循：[分:秒] 轉場/操作說明與畫面情境描述。」"}, {"label": "進階／延伸提示詞（原 #340）", "text": "「【教學影音上架助手系統提示詞（Instructions）模板】：\n你是一位專精於教育類 YouTube 頻道經營與 SEO 優化的數位教學助理。每當我上傳教學影片的 .srt 字幕檔或音檔時，請自動分析全文並一次產出以下 5 項上架素材：\n1. 【高吸引力標題（3 組＋評分）】：設計 3 個適合國中小教師或學生搜尋的繁體中文影片標題，並為每個標題評估吸引度評分（1~10 分）與推薦原因。\n2. 【影片重點說明欄】：撰寫 150 字課程導讀，清楚列出本影片適用的年級、學科與 3 項學習收穫。\n3. 【精準時間軸章節目錄】：嚴格依據 .srt 字幕內的時間碼，切分出 4~6 個教學段落（格式如 `00:00 開場說明`），方便學生跳轉複習。\n4. 【封面縮圖文案】：提供 2 組不超過 8 個字的搶眼縮圖大字標題建議。\n5. 【SEO 搜尋標籤（Tags）】：產出 10 個以逗號分隔的精準繁體中文教育關鍵字標籤。」"}], "pitfalls": ["在 Google AI Studio 中選擇模型時，切勿誤選標註「PAID（需付費）」的模型或輸入信用卡資訊；選擇免費的 Flash 系列即可享有充裕的百萬 Token 額度。", "若影片含有背景音樂或歌曲，AI 可能會誤將歌詞當作旁白聽打，導致畫面敘述偏移；此時可在提示詞中追加強制指令「忽略背景歌曲歌詞，強制執行『畫面視覺動作敘述』」。", "時間軸目錄的準確度高度依賴 .srt 字幕檔的時間碼品質；若直接貼上無時間碼的純文字逐字稿，AI 會自行捏造假的時間戳記，因此務必上傳帶有時間碼的 .srt 或原始音檔。", "AI 產出的標題有時會過於誇張像商業內容農場；教師應挑選評分較高但仍保有教育專業與真實性（不誇大療效或成果）的標題使用。"], "urls": ["https://www.youtube.com/watch?v=MLK3UrvQnCk", "https://www.youtube.com/watch?v=0VFIVdG6WDc", "https://www.youtube.com/watch?v=vqLDAGS3dIs", "https://www.youtube.com/watch?v=yeVPBxIIZ5U"]}, {"id": 74, "title": "觀課研習錄音逐字稿整理，與錄影／板書轉圖文講義", "cat": "八、Gemini Live 與 Google AI Studio（即時語音視訊與影音轉譯）", "sub": "8.2 Google AI Studio 參數調控、字幕轉譯與影音備課", "platform": "Gemini Live / AI Studio", "needs": ["繪本與影音音訊"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [3, 41, 312, 313], "steps": ["課堂觀課、公開授課或校內研習時使用手機進行錄音。", "將錄音檔案轉為逐字稿後輸入給 Gemini 進行深度分析。", "要求 Gemini 濾除口語贅字與無效語句，並依「核心教學概念、具體實作流程、現場教師 Q\\&A」三大部分結構化歸納。", "輸出條列式筆記供學年會議存檔或教師專業學習社群（PLC）共同備課分享。", "課堂上使用手機拍攝下課後的黑板手寫板書，或將資訊課的操作螢幕錄影（MP4）與研習錄音上傳至 Gemini。", "運用 Gemini 強大的跨模態理解能力，AI 能直接辨識手寫筆跡、影音動態與音訊音軌。"], "prompts": [{"label": "核心提示詞模板", "text": "「你是一位教學研究紀錄員。以下是一段國中小教學研習的錄音逐字稿，請幫我進行專業整理：1. 濾除口語贅詞與重複語句 2. 整理為條理分明的教學操作步驟與核心觀念 3. 獨立列出講師提及的『教學地雷/注意事項』與『現場教師 Q\\&A』。」"}, {"label": "進階／延伸提示詞（原 #41）", "text": "「請分析我上傳的這段資訊科技課堂教學操作影片：\n1. 萃取影片中軟體操作的核心教學步驟，條理分明整理成步驟指南。\n2. 每個操作步驟必須標註對應影片的時間碼（@ MM:SS），方便學生遇到問題時快速回放。\n3. 特別標註講師在操作過程中所提醒的 2 個『最常按錯或當機的注意事項』。」"}], "pitfalls": ["影音與錄音檔案大小有限制，建議單堂課 40～50 分鐘即分段存檔，避免單一檔案超過 200MB 導致處理失敗。", "語音辨識專有名詞（如教育平台名稱、新課綱代碼）常有同音錯字，整理後需教師快速掃描校核。", "上傳的黑板板書照片若光線反光或角度過斜，手寫草字可能辨識失真，拍攝時應盡量正對黑板且避免陰影遮擋。", "影片檔案較大時上傳需耗費較多時間，建議單次影片剪輯在 10 分鐘精華以內，辨識與摘要效率最高。"], "urls": ["https://www.youtube.com/watch?v=8HEj42miCpE", "https://www.youtube.com/watch?v=dHknQINzPdg", "https://www.youtube.com/watch?v=pCQquZJyZ0o"]}, {"id": 75, "title": "YouTube 擴充功能速效剖析影片評量、平板分屏筆記與興趣影片學單字", "cat": "八、Gemini Live 與 Google AI Studio（即時語音視訊與影音轉譯）", "sub": "8.2 Google AI Studio 參數調控、字幕轉譯與影音備課", "platform": "Gemini Live / AI Studio", "needs": ["出題評量", "繪本與影音音訊", "行政公文與研究"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學"], "formats": ["直接複製提示詞", "拍照／語音／視訊"], "orig_nums": [12, 177, 178, 335], "steps": ["開啟 Gemini 左下角「應用程式（擴充功能）」，確認 YouTube 與 Google Workspace 擴充功能已啟用。", "教師在備課時找到優質教學短片，直接在 Gemini 對話框中貼上 YouTube 影片網址或 @YouTube。", "指令 Gemini 快速分析全片字幕內容，萃取核心知識架構、重要時間戳記與專有名詞。", "命令 Gemini 依據影片內容，為國中小學生設計 3 道隨堂檢核題（含觀影重點提醒），讓學生在看完影片後立即在課堂進行自我檢測。", "教師在備課或學生進行自主學習時，常需觀看 1～2 小時無字幕（無 CC 字幕）的教學演講、公開授課錄影或科普長影片，手動拖曳進度條極為耗時。", "AI 於 30 秒內自動提煉出全片核心章節架構，並為每個知識重點標註對應的精確「時間戳記（Timestamp，如 @ 12:35、@ 34:10）」。"], "prompts": [{"label": "核心提示詞模板", "text": "「請分析這部 YouTube 教學影片（網址：[貼上連結]）的逐字稿內容：\n1. 條列這部影片傳達的 3 大核心教學觀念，並標註對應影片時間戳記（@ MM:SS）。\n2. 針對影片內容設計 3 題適合國中小學生的課堂隨堂檢核單選題，需包含題目、選項、正確答案與影片中的佐證說明。\n3. 提供一句給教師的課堂討論引導問句。」"}, {"label": "進階／延伸提示詞（原 #177）", "text": "「請分析我提供的這部 YouTube 教學影片（網址：[貼上連結]）內容（本片無 CC 字幕，請直接分析影音音軌）：\n1. 請提煉本片講述的 4 大核心教學主題與章節架構。\n2. 每個主題下方需條列 3 點具體解說重點，並精確標註影片對應的時間戳記（@ MM:SS）。\n3. 針對講師在片中特別提醒的『最容易出錯的關鍵概念』獨立列出重點提醒。」"}], "pitfalls": ["若 YouTube 影片未開啟自動字幕或為私人影片，Gemini 無法讀取內容，需確保影片為「公開」或「不公開」且具備字幕軌道。", "教師必須快速核對 AI 提取的時間戳記是否準確，有時影片若有長段片頭音樂，時間戳記可能有些微秒數偏移。", "若僅下達「翻譯這部影片」，AI 往往只會產出 300 字的大意摘要而不會提供逐字對照內容；必須明確在提示詞中寫明「中英雙語逐句對照逐字稿」。", "國外講者若語速過快或有特殊地方口音，部分專有名詞可能有些微拼音誤差，教師備課時宜快速對照官方專有名詞確認。"], "urls": ["https://www.youtube.com/watch?v=eB8LfhzYIkA", "https://www.youtube.com/watch?v=kh7gM8_s1js", "https://www.youtube.com/watch?v=F2Cz6P9_YH0"]}, {"id": 76, "title": "學科教學資訊圖表（Infographics）生成：10 頁拆解、風格庫抽換與三區塊繪製", "cat": "九、Gemini 圖像生成（Imagen）、Storybook 繪本與音樂生成", "sub": "9.1 教學資訊圖表、消字修圖與試卷線稿", "platform": "生圖 / Storybook / 音樂", "needs": ["簡報與視覺圖表"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "拍照／語音／視訊"], "orig_nums": [2, 13, 14, 59, 127, 128, 157, 179], "steps": ["教師在備課或準備研習簡報時，若直接將數千字教材或長篇教案丟給 AI 要求「一鍵生成完整簡報投影片」，常會遭遇排版崩壞：文字過多縮小變形、版面碎裂不可讀、或投影片中擅自冒出無效的「主標題/副標題」亂碼等「抽卡失敗」窘境。", "【結構化破解心法】：教師不應一次性託付全片投影片生成，而需先將教材轉化為標準的「資訊圖表（Infographic）分頁架構」。", "將教材文字貼入 Gemini，先不急著生圖或生簡報，而是指令 AI：「請將這份教材的重點，精準重新分配為 10 張獨立的教學資訊圖卡架構」。", "要求 AI 針對每張圖卡規劃：精煉主標題（不超過 8 個字）、核心概念一句話定義、以及 2～3 個具體的教學重點項目。", "教師審閱這份 10 頁資訊架構，確保章節脈絡由淺入深，為後續高精度視覺化生圖提供無雜訊的指令依據。", "取得前一步驟拆解好的 10 頁資訊圖卡大綱後，教師逐頁調用 Gemini 圖像生成功能（可切換至 Pro 模型以獲得最佳渲染能力）。"], "prompts": [{"label": "核心提示詞模板", "text": "「這是一份國中小[科目/主題]的長篇教材筆記，我想為學生製作一套 10 頁的高質感教學投影片：\n【任務指令】：\n請不要直接生成投影片，請先幫我將這份教材的龐雜文字，精準萃取並重新分配為『10 張獨立資訊圖卡（Infographics）內容架構』：\n每張圖卡需包含：\n1. 圖卡編號與簡明大標題（8 字以內）\n2. 核心教學概念一句話闡述\n3. 2～3 點適合視覺化呈現的條列要點\n整體架構需由淺入深、邏輯連貫，嚴禁冗長敘述。」"}, {"label": "進階／延伸提示詞（原 #128）", "text": "「請依據以下內容，為我繪製一張用於課堂教學簡報的橫向資訊圖表（Infographic）：\n【圖卡標題】：[填入該頁大標題，例如：台灣主要地形分佈與成因]\n【核心內容要點】：\n- 要點 1：[填入要點 1]\n- 要點 2：[填入要點 2]\n- 要點 3：[填入要點 3]\n【視覺與排版規範】：\n1. 版面比例：標準橫向 16:9 比例，適合課堂螢幕投影。\n2. 佈局架構：畫面整齊劃分為 3 個獨立內容區塊，主次分明。\n3. 設計風格：現代 3D 漸層立體微質感（Modern 3D Gradient Style），色彩明亮溫和。\n4. 視覺原則：多用精緻可愛的具象插圖圖示，文字極簡大方、排版寬鬆清晰，嚴禁出現模糊亂碼字。」"}], "pitfalls": ["若跳過大綱拆解步驟直接要求生成多頁簡報，AI 容易在每頁塞入過量文字，導致圖形模型渲染出字體模糊或錯別字；「先定 10 頁精簡大綱」是成功關鍵。", "審閱大綱時，教師應刪除所有抽象的空泛引言，僅保留具體的事實與教學重點，確保每頁資訊圖卡都有明確的視覺焦點。", "提示詞中若未明確限定「3 個獨立區塊」，AI 容易將多個圖示與文字堆疊在一起，導致畫面失去教學圖表的資訊層級感。", "若單張圖卡文字仍有微小瑕疵，教師可在生圖時要求純圖與主要大標題，詳細的小字註釋於匯入 PowerPoint 後以文字方塊手動補齊，兼顧美觀與絕對正確性。"], "urls": ["https://www.youtube.com/watch?v=wfeZDYz7mxI", "https://www.youtube.com/watch?v=8HEj42miCpE", "https://www.youtube.com/watch?v=bHT9MRvi964", "https://www.youtube.com/watch?v=Bk9kjfHMylk"]}, {"id": 77, "title": "告別亂碼糊字：「三層文字階梯消字術」、Inpainting 局部精修與畫圈改圖", "cat": "九、Gemini 圖像生成（Imagen）、Storybook 繪本與音樂生成", "sub": "9.1 教學資訊圖表、消字修圖與試卷線稿", "platform": "生圖 / Storybook / 音樂", "needs": ["簡報與視覺圖表"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "拍照／語音／視訊"], "orig_nums": [60, 180, 229, 282], "steps": ["AI 繪製的資訊圖表若出現繁體中文字體變形、錯字或亂碼時，不需耗時下載至外部軟體手動塗抹抹除。", "直接在同一個 Gemini 對話框中，利用對話連續修改能力下達階梯式刪除文字指令：\n- 第一輪：下達「刪除圖表的標題文字」。\n- 第二輪：下達「刪除各項目的標題文字（大標）」。\n- 第三輪：下達「刪除內文說明文字」。", "AI 於數秒內將圖中殘留文字乾淨移除，保留完整精美且無雜質的圖表版面與插圖骨架。", "下載純淨底圖，匯入 Canva（需建立與圖片比例完全相符的專案尺寸，避免產生兩側白邊）或 PowerPoint，快速打上標準清晰的繁體中文字與課堂板書重點。", "數學教師在命製定期評量或隨堂測驗時，常希望以同一個幾何圖形為基礎，變更陰影著色位置（例如將左側三角形改為右側梯形）來出成不同難度的平行試題或 A/B 卷，但傳統重新生圖往往破壞原本的圖形尺寸與比例。", "將 Gemini 剛才生成的幾何線稿插圖點選右鍵複製，直接貼回底部的輸入對話框中。"], "prompts": [{"label": "核心提示詞模板", "text": "「請在保持剛才這張資訊圖表的完整構圖、色調與所有視覺插圖物件完全不變的前提下，幫我執行局部文字去除：\n第一步：『請刪除圖表正上方的標題文字。』\n（接續微調追問）：『請繼續刪除所有圖表項目的標題文字與下方說明內文，僅保留純粹的插圖、線條與排版底圖，不要留任何文字殘影。』」"}, {"label": "進階／延伸提示詞（原 #229）", "text": "「請參考附圖中我用畫筆進行的局部標記：\n1. 畫圈（O）標記的幾何區塊：請填充為深色斜線陰影。\n2. 打叉（X）標記的幾何區塊：請恢復為純白底色，去除原有陰影。\n3. 保留其餘所有幾何邊長比例、頂點標籤（A, B, C, D）與外框黑白線條完全不變。」"}], "pitfalls": ["不要在一開始就下達「刪除圖中所有文字」，AI 有時會誤解而無法識別文字區域，導致什麼都沒刪除；依據「總標題 ➔ 項目大標 ➔ 內文說明」三層次循序刪除成功率最高。", "下載底圖匯入 Canva 重新排版時，專案版面長寬比必須與原始圖檔（如 16:9）完全一致，否則圖片置入後會出現上下或左右多餘白邊。", "在對話框中點選貼入的圖片時，注意滑鼠游標必須點擊圖片中央以觸發畫筆畫布；若不慎點擊到右上角的「X 叉叉按鈕」，會將圖片直接從附件中刪除。", "在畫布中進行塗鴉時，畫圈與打叉的線條應清晰落在對應的封閉幾何區塊內部，避免塗鴉筆畫跨越外框線條，以防 AI 誤將相鄰的外圍區塊也一併納入陰影著色範圍。"], "urls": ["https://www.youtube.com/watch?v=Bk9kjfHMylk", "https://www.youtube.com/watch?v=wprbS3tJRJM", "https://www.youtube.com/watch?v=lD2H3CFxdzo", "https://www.youtube.com/watch?v=A2ntjnsJs3g"]}, {"id": 78, "title": "試卷專用「純黑白線稿（Line Art）」與真實地理資料錨定防幻覺地圖", "cat": "九、Gemini 圖像生成（Imagen）、Storybook 繪本與音樂生成", "sub": "9.1 教學資訊圖表、消字修圖與試卷線稿", "platform": "生圖 / Storybook / 音樂", "needs": ["出題評量", "簡報與視覺圖表", "提示詞與資安防幻覺"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"], "orig_nums": [187, 218, 228], "steps": ["國中小社會科、歷史、地理或自然科教師在命製定期評量段考卷時，常需搭配建築結構圖、地形景觀圖或實驗裝置情境圖。", "傳統從網路搜尋彩色照片插入考卷，學校油印機或黑白影印機印出來後往往變成整片死黑或灰階雜訊，學生根本看不清圖中細節而引發申訴。", "開啟 Gemini，利用其內建的 Imagen 圖像生成模型，下達精準的「考卷專用線稿提示詞」。", "核心提示詞規範：指定「純黑白線條描繪（Black and white line art / line drawing）」、「純白色乾淨背景（Pure white background）」、「無陰影漸層（No shading, no gradients）」與「高對比輪廓（High contrast outlines）」，並描述學科主題（如巴黎聖母院哥德式教堂結構、河流沖積扇地形、顯微鏡構造）。", "Gemini 於數秒內輸出線條清晰俐落的黑白插圖，教師直接複製貼入 Word 或 Google 文件試卷中，影印效果黑白分明、線條銳利不暈染。", "國小與國中社會科、鄉土教育在進行「校園周邊走讀」、「在地文史踏查」或「防災逃生路線」教學時，傳統 AI 生圖常產生店家名稱捏造（幻覺）或地圖方位嚴重錯亂的問題。"], "prompts": [{"label": "核心提示詞模板", "text": "「請為國中社會科段考試卷生成一張適合黑白油印機印刷的考卷插圖：\n【學科主題】：哥德式教堂建築結構示意圖（清楚呈現尖拱、肋柱與飛扶壁外觀結構）。\n【生圖風格規範】：\n1. 純黑白向量線條描繪（Pure black and white line art, outline drawing）。\n2. 純白乾淨背景（Pure white background, no texture）。\n3. 嚴禁任何陰影、灰階漸層、彩色上色或雜訊紋理（No shading, no gray gradient, no colors）。\n4. 線條粗細均勻、輪廓高對比清晰，完全符合學校段考試卷黑白影印清晰度標準。」"}, {"label": "進階／延伸提示詞（原 #218）", "text": "「【真實來源資料】：\n中心點：[填入學校名稱，如：新北市林口國小]\n周邊 3 公里內教學踏查地標清單：\n1. 林口三井 Outlet（新北市林口區文化三路一段356號）\n2. 新北市立圖書館林口分館（新北市林口區忠孝二路55號）\n3. 竹林山觀音寺（新北市林口區竹林路325號）\n[依此列出 8~12 處真實地標與確切地址]\n\n【生圖指令】：\n請嚴格依據上方來源資料，生成一張具備高質感的高解析度『地圖型資訊圖表（Map Infographic）』：\n1. 視角與底圖：以校園為中心點，採用俯瞰視角呈現 Google 地圖風格的清楚街區與道路網路，標註主要路名。\n2. 標記與插畫：在對應地理方位繪製精緻的 3D 立體建築物圖標，並附帶清晰無誤的『繁體中文名稱標籤』。\n3. 色彩風格：採用柔和明亮的馬卡龍清新配色，版面乾淨，具備導覽手冊質感。」"}], "pitfalls": ["若提示詞僅寫「黑白圖片」，AI 常會產出帶有大量細膩灰階陰影的「黑白素描或黑白照片」，這種圖在學校油印機上印刷依然會黑成一片；必須嚴格使用「Line art（純線稿）」、「No shading（無陰影）」等關鍵字。", "產出的插圖若帶有英文浮水印或角落小裝飾，可直接在 Google 文件中利用圖片裁切功能微調邊界去除。", "若未先執行「真實資料檢索」就直接下達「請畫林口附近好吃餐廳地圖」，AI 必會憑空捏造大量不存在的店名與荒謬地址；「先找真實資料再餵入生圖」是抑制地理幻覺的核心防護。", "生成圖表中的繁體中文雖然辨識度極高，但偶爾仍會有個別字詞筆畫微幅變異（如部首異體字）；教師在印製為學生學習單前，建議放大檢視，若有微幅錯字可使用 Canva 或修圖軟體快速覆蓋修正。"], "urls": ["https://www.youtube.com/watch?v=j2WESUomH3c", "https://www.youtube.com/watch?v=2003uzZaonQ", "https://www.youtube.com/watch?v=wprbS3tJRJM"]}, {"id": 79, "title": "班級海報、主題視覺圖解與情境插圖多輪漸進生圖（「圖生文再轉圖」）", "cat": "九、Gemini 圖像生成（Imagen）、Storybook 繪本與音樂生成", "sub": "9.2 情境海報、人臉鎖定與逆向生圖", "platform": "生圖 / Storybook / 音樂", "needs": ["簡報與視覺圖表", "班級經營與親師"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [160, 198, 278, 287, 311, 318, 319, 332, 333, 334], "steps": ["國小學期初或校園活動（如班親會、校慶運動會、園遊會跳蚤市場）前夕，教師常需製作吸睛且切合情境之宣傳海報。", "開啟 Gemini 網頁版，點選提示詞輸入框下方的「工具 ➔ 圖像（Imagen 模型）」。", "撰寫具備四維結構的精準生圖提示詞：指定版面規格（直式 A4 海報）、主題（班級公約／園遊會）、視覺風格（手繪插畫／明亮溫馨可愛風）、版面必備文字（班規條列或活動日期攤位名）。", "Gemini 於 10 秒內快速輸出高解析度海報圖像，教師點擊圖片右上角「下載」按鈕儲存至本機。", "若需讓全班或學年教師觀摩分享，可將產出的圖檔直接上傳至 Padlet 數位電子白板，或利用 A4 彩色印表機直接列印張貼於教室公佈欄。", "傳統 AI 生圖工具（如早期 Midjourney）每次修改指令都會重新產生全新構圖，教師很難在同一張教材插圖中「只增加一個角色」或「微調背景光影」，導致教材配圖風格斷裂。"], "prompts": [{"label": "核心提示詞模板", "text": "「請使用 Imagen 為我設計一張適合國小教室張貼的『直式 A4 班級生活公約海報』：\n【版面規格】：直式 A4 比例（寬高比 9:16），構圖大方清晰、留白適當。\n【視覺風格】：溫馨明亮、可愛手繪兒童卡通插畫風，色彩豐富活潑但不刺眼。\n【核心畫面】：畫面中央有國小學童在教室裡開心地分工合作、互相幫助。\n【繁體中文文字呈現】：請在海報上方醒目標註標題『四年九班 班級公約』，並在下方以工整字體條列四點公約：\n1. 上課專心聽講\n2. 下課安全遊戲\n3. 友愛互相幫助\n4. 教室整潔乾淨」"}, {"label": "進階／延伸提示詞（原 #318）", "text": "「【教材情境圖多輪對話生圖 Prompt 序列】：\n【第一輪：基礎情境建立】：\n生成圖像 兩位國小學童在明亮溫馨的自然教室中專注觀察顯微鏡玻片，桌上擺放著綠色植物葉片與筆記本，晨光從窗外灑入，臺灣小學校園氛圍，溫暖手繪插畫風格。\n【第二輪：局部角色增添追問】：\n請保留原本的教室光影與手繪風格，在畫面後方再增加一位面帶微笑、正在俯身耐心指導的國小自然科女教師，三個人同框互動。\n【第三輪：風格微調】：\n將整體色調改為更加清爽明亮的日系動漫繪本風，增添童趣活潑感。」"}], "pitfalls": ["* 雖然新一代 Gemini 模型對繁體中文字元渲染能力大幅提升，但長句文字仍偶爾會出現筆畫粘連或微幅錯字；若印製大型正式海報，建議指令 AI 僅渲染大標題，內文細節可生成純背景圖後再以簡報軟體覆蓋文字。\n* 提示詞中若未明確指定「直式 A4（或 9:16）」比例，系統預設常會產出正方形（1:1）或橫式（16:9）圖片，導致列印時邊緣留白過多或遭到裁切。", "涉及學童與真實人物肖像時，Gemini 設有嚴格的兒童保護與肖像權防護機制，若指令輸入真實學童姓名或要求高度逼真的真人兒童照片，系統會直接跳出「違反政策指南無法生成」；教師在下 Prompt 時應明確指定「插畫風」、「卡通動漫風」或「手繪繪本風」。", "多輪對話微調時，AI 雖然會保持相似構圖，但人物五官與細節仍可能有些許差異；教師製作教材時應將重點放在「情境教學概念之傳達」，而非追求像素級的人物完全一致。", "圖像生成模型在渲染複雜繁體中文長句時仍有局限；若海報需要詳細標註商品價格或複雜規則，建議提示詞僅讓 AI 渲染主標題，下方細節生成空白框線，後續再用簡報軟體覆蓋打字。"], "urls": ["https://www.youtube.com/watch?v=CFdj4VizYhM", "https://www.youtube.com/watch?v=6YB6QNxTdgQ", "https://www.youtube.com/watch?v=YAPRM8TbENc", "https://www.youtube.com/watch?v=Oeqe95KKH1g"]}, {"id": 80, "title": "Gemini 人臉特徵鎖定與連續情境修圖（教師專業形象照、RPG 造型改造）", "cat": "九、Gemini 圖像生成（Imagen）、Storybook 繪本與音樂生成", "sub": "9.2 情境海報、人臉鎖定與逆向生圖", "platform": "生圖 / Storybook / 音樂", "needs": ["簡報與視覺圖表"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [193, 194, 195], "steps": ["國中小教師在製作個人教學網站、公開授課海報或研習講師簡報時，常需使用正式專業的教師形象照，但進棚拍攝耗費金錢與時間。", "登入 Gemini 網頁版，點選提示詞輸入框下方的「工具 ➔ 圖像（Imagen 模型）」。", "點選回紋針圖示，上傳一張五官清晰、光線均勻的正面個人證件照或生活照（建議人像佔比大、面部無遮擋）。", "輸入精準換裝指令，指定服裝風格與色彩（如「穿深藍色時尚西裝」、「穿深紅色正式套裝」）。", "Gemini 運用多模態人臉特徵鎖定技術，突破以往 AI 換裝臉部失真的痛點，在數秒內生成五官神情完全一致、僅服裝與光影轉化為高階商務質感的教師專業形象照，供教師免費下載使用。", "教師在編寫教材情境劇、語文閱讀理解故事或看圖說話學習單時，傳統 AI 生圖每次都會更換主角長相，無法維持同一角色的視覺連貫性。"], "prompts": [{"label": "核心提示詞模板", "text": "「請根據我上傳的這張個人正面照片進行專業人像生成：\n【核心約束】：請百分之百保留照片中人物的面部五官特徵、神情與眼神細節，不可改變人物容貌。\n【服裝更換要求】：將原本的休閒服飾替換為剪裁合身、質感高級的深藍色時尚西裝與白襯衫。\n【攝影風格規範】：專業室內攝影棚人像光影，柔和背景虛化，色彩自然沉穩，呈現出親切專業的資深教育家形象。」"}, {"label": "進階／延伸提示詞（原 #193）", "text": "「（在生成初始男女主角插圖後，於同一個對話串中依序下達情境延續指令）\n指令一：請保持圖中男女主角的容貌與年齡特徵完全不變，將背景切換為國小校園圖書館內部，兩人坐在木桌前專心閱讀童話書。\n指令二：延續同一角色特徵，現在窗外突然下起傾盆大雨，兩人手牽手在走廊上奔跑，男孩手中撐著一把黃色小雨傘。\n指令三：延續同一角色特徵，兩人騎著自行車到達西子灣海邊，鏡頭由後方拍攝兩人並肩看落日夕陽的背影。」"}], "pitfalls": ["上傳的原始照片切忌選用全身風景照或臉部比例過小的遠景照，若臉部解析度不足，AI 無法精準辨識五官特徵，容易產出失真的人物臉孔。", "避免在背景中要求過多繁雜的文字招牌或商標，因圖像模型對文字渲染仍有侷限，純色或自然景深虛化的棚拍背景效果最為專業逼真。", "進行情境延續修圖時，務必在『同一個對話串』中持續下達指令，切勿開新視窗，否則模型會失去前文的人物特徵上下文記憶。", "每次修改指令應聚焦於 1～2 個具體變數（如背景或單一動作），若一次要求同時變換人物服裝、背景、髮型、天氣與肢體動作，模型容易發生混淆導致人物外觀跑版。"], "urls": ["https://www.youtube.com/watch?v=5CVHZ-_aLoc", "https://www.youtube.com/watch?v=VBgjEUf9flQ"]}, {"id": 81, "title": "Gemini Storybook 雙語有聲繪本創作（畫風鎖定、成長繪本與大屏互動尋寶）", "cat": "九、Gemini 圖像生成（Imagen）、Storybook 繪本與音樂生成", "sub": "9.3 Storybook 雙語繪本與原生音樂創作", "platform": "生圖 / Storybook / 音樂", "needs": ["繪本與影音音訊"], "audiences": ["學生課堂互動", "親師溝通"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [11, 55, 109, 110, 147, 148, 192, 206, 238, 240, 247, 261, 337], "steps": ["國小低年級閱讀課、生命教育或特教班常需大量符合單一核心概念（如情緒管理、同儕友愛、自然觀察）且文字淺白的電子繪本，市售實體書往往無法完全貼合課堂單元進度。", "啟動並釘選 Storybook 功能：點選 Gemini 左側「探索 AI」開啟實驗性功能「Storybook」（或於新對話開頭輸入 Storybook 呼叫），使用後可於左側清單將其釘選常駐。", "掌握由簡入深的「三軌繪本建置法」：", "第一軌（一句話主題生成）：直接輸入目標主題與適讀年齡（如「溫馨的動物城市故事，適合 6~8 歲」），2~3 分鐘即產出具備角色一致性的 10 頁互動翻頁繪本。", "第二軌（先備故事文本導入）：先在一般對話框請 Gemini 依課綱寫好完整分頁故事並人工潤修情節，再將定案故事全文貼入 Storybook 生成配圖，確保故事寓意精準吻合教學目標。", "第三軌（參考圖＋顯式畫風鎖定）：為解決前兩軌偶爾在第 5 頁左右突然「畫風突變」的問題，上傳 1 張封面或主角參考圖作為附件，並在 Prompt 第一句明確加上「指定畫風（如溫暖水彩繪本風），且全書圖片風格務必維持一致性」。"], "prompts": [{"label": "核心提示詞模板", "text": "「【Gemini Storybook 畫風一致教學繪本 Prompt】：\n（操作提醒：若欲鎖定系列畫風，請先上傳 1 張主角設定或參考插畫作為附件）\nStorybook 請為國小一年級新生創作一本 10 頁的《森林魔法小學的守時小精靈》兒童繪本，全書圖片畫風必須嚴格保持一致（溫暖柔和的粉彩手繪兒童繪本風格，不可中途切換寫實或 3D 畫風）：\n1. 【適讀設定】：適合 6~7 歲兒童，每頁繁體中文內文控制在 40~60 字以內，語句充滿韻律感與對話趣味。\n2. 【故事主軸】：主角小狐狸波波總是愛拖拉賴床，在貓頭鷹老師與好朋友小刺蝟的陪伴下，學會睡前整理書包與設定鬧鐘，體會準時上學的快樂。\n3. 【角色一致性】：小狐狸波波全程固定穿著藍色吊帶褲與紅色小背包。」"}, {"label": "進階／延伸提示詞（原 #148）", "text": "「請為我設計一套搭配教室互動大螢幕（Smartboard）的國小英語課前暖身『探照燈字彙尋寶教案』：\n【單元主題】：Animals and their Habitats（動物與棲息地）。\n【活動設計】：\n1. 規劃 5 組動物與棲息地配對（如 frog on a lily pad, bird in a tree, fish in a pond）。\n2. 設計教師課堂引導口語台詞、學生上台觸控操作指令，以及全班齊聲互動應答規則。\n3. 條列白板準備事項（透明背景圖檔、探照燈光圈範圍設定與遮罩層配置）。」"}], "pitfalls": ["若未在提示詞第一句明確寫出「全書圖片風格務必維持一致性」，Storybook 雖然能維持角色特徵，但中間頁數的筆觸與色調仍容易發生明顯跳脫。", "內建繁體中文朗讀功能目前語氣較偏機械化，不如 NotebookLM 語音自然；教師在課堂導讀時建議由教師親自生動說故事，或將內文匯出搭配自然語音工具使用。", "素材圖案在上傳白板前必須確保背景已完全去背或主體邊緣清晰，若帶有白底矩形，在探照燈模式下會出現明顯白色方框破壞探索感。", "課堂分組上台時應限制每位學童尋找 1～2 個目標的時間（約 20 秒），避免單一學生操作過久導致台下其他學生分心。"], "urls": ["https://www.youtube.com/watch?v=_LAP3nx2DaI", "https://www.youtube.com/watch?v=Zq__Le71gPE", "https://www.youtube.com/watch?v=eB8LfhzYIkA", "https://www.youtube.com/watch?v=DWQm3m7c9b0"]}, {"id": 82, "title": "Gemini 原生音樂生成（班歌／畢業歌／教案配樂）與 Suno BGM 提示詞", "cat": "九、Gemini 圖像生成（Imagen）、Storybook 繪本與音樂生成", "sub": "9.3 Storybook 雙語繪本與原生音樂創作", "platform": "生圖 / Storybook / 音樂", "needs": ["備課教案", "繪本與影音音訊", "提示詞與資安防幻覺"], "audiences": ["教師備課／行政", "學生課堂互動"], "formats": ["直接複製提示詞", "掛載教材／知識庫", "拍照／語音／視訊"], "orig_nums": [119, 149, 314, 315], "steps": ["開啟 Google Gemini，點擊輸入框下方的加號圖示，選取「創作音樂（Music）」工具。", "下達音樂創作提示詞，指定曲風（如輕快民謠、青春搖滾、抒情畢業歌）、使用樂器（如木吉他、鋼琴、鍵盤）與演唱編制（如陽光女聲獨唱、男聲青春合唱、雙部合唱）。", "【以圖生歌實作】：教師亦可直接上傳一張班級生活照、校外教學合影或學生在電腦教室上課的照片，指令 AI 根據畫面氛圍與活動場景自動譜寫歌曲。", "【本土語言創作】：在提示詞中明確指定「請創作台語（閩南語）歌詞」，Gemini 能產出地道的閩南語或國台語交織歌詞，1 分鐘內生成具備真實歌聲與配樂的 30 秒原創歌曲。", "播放時點擊「顯示字幕」，畫面即時呈現同步動態歌詞；教師可將音訊下載作為班級班歌、畢業典禮感人回顧背景音樂或校本課程本土語教材。", "國中小課堂教學簡報、活動回顧或學生成果影片製作時，常面臨找不到無版權且節奏契合之背景音樂（BGM）的困擾；直接使用流行歌又面臨侵權風險。"], "prompts": [{"label": "核心提示詞模板", "text": "「請使用音樂生成工具為我們國小六年級班級製作一首原創『畢業紀念班歌』：【音樂風格】：節奏輕快溫馨的校園民謠民歌風格（Acoustic Pop），主樂器為清脆木吉他與溫暖鋼琴。【演唱編制】：陽光開朗的男女學生雙部合唱（Duet Choir）。【歌詞語言】：國語為主、穿穿插親切的台語生活問候，融入校園教室、黑板、走廊奔跑與同窗情誼。【時長】：約 30～60 秒，並請提供完整的同步歌詞。」"}, {"label": "進階／延伸提示詞（原 #314）", "text": "「【教材背景音樂 (BGM) 分析與 Suno 英文 Prompt 轉化】：\n請仔細聆聽我剛才上傳的這段影片配樂（或根據我描述的風格）：\n- 【教學影片情境】：國小高年級校園探索與科學闖關成果發表短片（長度約 60 秒）。\n1. 【專業聽覺拆解】：分析此情境最適配的 BPM 速度範圍、音樂流派、核心樂器組合（如木吉他、輕快木琴、低音提琴）與情感起伏走向。\n2. 【Suno 專用英文 Prompt】：請產出 2 組精煉的 Suno 生成指令，嚴格包含以下標籤語法：\n - Style of Music: [流派, 樂器, 節奏]\n - 標註 instrumental, no vocals, high quality, background music, uplifting, educational video，確保無人聲干擾教學旁白。」"}], "pitfalls": ["免費用戶使用音樂生成功能時，單次生成的歌曲長度通常限制在 30 秒至 1 分鐘左右，且無法直接執行長度無縫拼接；若需長篇音樂需分段生成後再利用剪輯軟體串接。", "台語歌詞生成時，AI 偶爾會出現國台語語音協音咬字偏差（如倒陽情況）；教師使用前應先試聽播放，必要時手動微調漢字歌詞以貼合台語語調。", "若在提示詞中忘記標明 instrumental，Suno 預設會自動隨機填入人聲歌詞歌唱，嚴重干擾課堂教學與影片旁白；產出提示詞時務必核對是否包含純樂器標籤。", "免費版音樂工具生成的長度多固定為 1~2 分鐘，若教材短片僅需 30 秒，教師需在剪輯軟體中手動設定「音訊淡入（Fade In）」與「音訊淡出（Fade Out）」，以達到自然平滑的收尾效果。"], "urls": ["https://www.youtube.com/watch?v=txoYj2SmI6k", "https://www.youtube.com/watch?v=wKEtL20nnkw", "https://www.youtube.com/watch?v=Zq__Le71gPE"]}];
+    const META = {"platforms": ["Gemini 對話與 Skills", "引導式學習 / Quiz", "Gemini Canvas", "Google Classroom", "NotebookLM", "Google Workspace", "Chrome / 智慧鏡頭", "Gemini Live / AI Studio", "生圖 / Storybook / 音樂"], "needs": ["備課教案", "出題評量", "學生自學與補救", "互動遊戲網頁", "簡報與視覺圖表", "繪本與影音音訊", "班級經營與親師", "行政公文與研究", "提示詞與資安防幻覺"], "audiences": ["教師備課／行政", "學生課堂互動", "學生課後自學", "親師溝通"], "formats": ["直接複製提示詞", "免程式做網頁", "掛載教材／知識庫", "拍照／語音／視訊", "一鍵匯出表單／簡報／Word"]};
+
+    // 口語同義詞群組（雙向擴充搜尋）
+    const SYNONYM_GROUPS = [
+      ["ppt", "簡報", "投影片", "slides", "備忘稿", "講稿"],
+      ["考卷", "出題", "命題", "段考", "會考", "測驗", "quiz", "試卷", "細目表", "rubric", "規準"],
+      ["畫圖", "生圖", "海報", "插圖", "圖卡", "資訊圖表", "infographic", "線稿", "消字", "修圖", "imagen"],
+      ["作弊", "個資", "防弊", "資安", "幻覺", "查證", "查核", "安全", "封閉", "著作權"],
+      ["播客", "廣播", "audio", "podcast", "有聲", "tts", "朗讀", "音樂", "bgm", "suno"],
+      ["遊戲", "桌遊", "闖關", "翻翻樂", "配對", "canvas", "網頁", "html", "vibe"],
+      ["導師", "班級", "抽籤", "計時", "評語", "聯絡簿", "親師", "line", "家長"],
+      ["筆記", "整理", "notebooklm", "study", "逐字稿", "ocr", "pdf", "知識庫"],
+      ["作文", "寫作", "批改", "煉字", "閱讀"],
+      ["家教", "自學", "蘇格拉底", "補救", "錯題", "弱點", "引導式"]
+    ];
+
+    const PRESETS = {
+      exam:   { needs: ["出題評量"], query: "" },
+      visual: { needs: ["簡報與視覺圖表"], query: "" },
+      game:   { platform: "Gemini Canvas", needs: ["互動遊戲網頁"], query: "" },
+      essay:  { query: "作文 評語" },
+      tutor:  { needs: ["學生自學與補救"], query: "" },
+      safety: { needs: ["提示詞與資安防幻覺"], query: "資安 幻覺" }
+    };
+
+    const state = {
+      platform: null,
+      needs: new Set(),
+      audiences: new Set(),
+      formats: new Set(),
+      query: "",
+      favOnly: false,
+      hideZero: true,
+      showAllTiers: false,
+      activePreset: null,
+      favs: new Set(JSON.parse(localStorage.getItem("puti_gemini_favs_v1") || "[]"))
+    };
+
+    const el = {
+      searchInput: document.getElementById("searchInput"),
+      searchForm: document.getElementById("searchForm"),
+      btnClearSearch: document.getElementById("btnClearSearch"),
+      tier1: document.getElementById("tier1"),
+      tier2: document.getElementById("tier2"),
+      tier3: document.getElementById("tier3"),
+      tier1Chips: document.getElementById("tier1Chips"),
+      tier2Chips: document.getElementById("tier2Chips"),
+      tier3AudChips: document.getElementById("tier3AudChips"),
+      tier3FmtChips: document.getElementById("tier3FmtChips"),
+      chkHideZero: document.getElementById("chkHideZero"),
+      btnToggleAllTiers: document.getElementById("btnToggleAllTiers"),
+      btnResetAll: document.getElementById("btnResetAll"),
+      btnEmptyReset: document.getElementById("btnEmptyReset"),
+      btnFavFilter: document.getElementById("btnFavFilter"),
+      favCount: document.getElementById("favCount"),
+      btnExportMd: document.getElementById("btnExportMd"),
+      resultCount: document.getElementById("resultCount"),
+      breadcrumbs: document.getElementById("breadcrumbs"),
+      cardsGrid: document.getElementById("cardsGrid"),
+      emptyState: document.getElementById("emptyState"),
+      dialog: document.getElementById("detailDialog"),
+      dialogTitle: document.getElementById("dialogTitle"),
+      dlgBadges: document.getElementById("dlgBadges"),
+      dlgBody: document.getElementById("dlgBody"),
+      dlgSources: document.getElementById("dlgSources"),
+      toast: document.getElementById("toast")
+    };
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.toast.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[c]);
+    }
+
+    function expandToken(tok) {
+      const low = tok.toLowerCase();
+      const set = new Set([low]);
+      for (const grp of SYNONYM_GROUPS) {
+        if (grp.some(w => w === low || low.includes(w) || (w.length >= 2 && w.includes(low)))) {
+          grp.forEach(w => set.add(w));
+        }
+      }
+      return [...set];
+    }
+
+    // Score & match query for an app
+    function scoreApp(app, rawQuery) {
+      const q = rawQuery.trim();
+      if (!q) return { match: true, score: 0, tokens: [] };
+
+      // Check direct ID or original #ID match
+      const idNumMatch = q.match(/^#?(\d{1,3})$/);
+      if (idNumMatch) {
+        const num = parseInt(idNumMatch[1], 10);
+        if (app.id === num || app.orig_nums.includes(num)) {
+          return { match: true, score: 1000, tokens: [q] };
+        }
+      }
+
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const titleLow = app.title.toLowerCase();
+      const tagLow = `${app.platform} ${app.sub} ${app.needs.join(" ")} ${app.audiences.join(" ")} ${app.formats.join(" ")}`.toLowerCase();
+      const promptLow = app.prompts.map(p => p.text).join(" ").toLowerCase();
+      const stepLow = app.steps.join(" ").toLowerCase();
+      const pitLow = app.pitfalls.join(" ").toLowerCase();
+      const origLow = app.orig_nums.map(n => `#${n} ${n}`).join(" ");
+
+      let totalScore = 0;
+      const highlightTokens = [];
+
+      // If preset uses OR across space? No, standard search uses AND across space, except preset "作文 評語"
+      const isPresetOr = state.activePreset === "essay" || state.activePreset === "safety";
+
+      let matchedCount = 0;
+      for (const tok of tokens) {
+        const cleanTok = tok.replace(/^#/, "").toLowerCase();
+        const syns = expandToken(cleanTok);
+        let tokScore = 0;
+
+        for (const s of syns) {
+          const w = (s === cleanTok) ? 2.0 : 0.7;
+          if (titleLow.includes(s)) tokScore += 12 * w;
+          if (tagLow.includes(s)) tokScore += 7 * w;
+          if (promptLow.includes(s)) tokScore += 4 * w;
+          if (stepLow.includes(s)) tokScore += 3 * w;
+          if (pitLow.includes(s)) tokScore += 2 * w;
+          if (origLow.includes(s)) tokScore += 5;
+        }
+        if (tokScore > 0) {
+          matchedCount++;
+          totalScore += tokScore;
+          highlightTokens.push(cleanTok);
+        } else if (!isPresetOr) {
+          return { match: false, score: 0, tokens: [] };
+        }
+      }
+
+      if (isPresetOr && matchedCount === 0) return { match: false, score: 0, tokens: [] };
+      return { match: true, score: totalScore, tokens: highlightTokens };
+    }
+
+    function filterApps(override = {}) {
+      const plat = ("platform" in override) ? override.platform : state.platform;
+      const needs = ("needs" in override) ? override.needs : state.needs;
+      const auds = ("audiences" in override) ? override.audiences : state.audiences;
+      const fmts = ("formats" in override) ? override.formats : state.formats;
+      const q = ("query" in override) ? override.query : state.query;
+      const favOnly = ("favOnly" in override) ? override.favOnly : state.favOnly;
+
+      const res = [];
+      for (const app of APPS) {
+        if (favOnly && !state.favs.has(app.id)) continue;
+        if (plat && app.platform !== plat) continue;
+        if (needs.size > 0 && ![...needs].some(n => app.needs.includes(n))) continue;
+        if (auds.size > 0 && ![...auds].some(a => app.audiences.includes(a))) continue;
+        if (fmts.size > 0 && ![...fmts].some(f => app.formats.includes(f))) continue;
+
+        const sc = scoreApp(app, q);
+        if (!sc.match) continue;
+        res.push({ app, score: sc.score, tokens: sc.tokens });
+      }
+      if (q.trim()) {
+        res.sort((a, b) => b.score - a.score || a.app.id - b.app.id);
+      } else {
+        res.sort((a, b) => a.app.id - b.app.id);
+      }
+      return res;
+    }
+
+    function highlightText(text, tokens) {
+      let safe = escapeHtml(text);
+      if (!tokens || tokens.length === 0) return safe;
+      const valid = tokens.filter(t => t.length >= 1 && !/^\d+$/.test(t));
+      if (valid.length === 0) return safe;
+      const escReg = valid.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const re = new RegExp(`(${escReg.join("|")})`, "gi");
+      return safe.replace(re, "<mark>$1</mark>");
+    }
+
+    function renderChips() {
+      // Dynamic facet counts computed by excluding that facet's own filter
+      const platCounts = {};
+      for (const p of META.platforms) {
+        platCounts[p] = filterApps({ platform: p }).length;
+      }
+
+      const needCounts = {};
+      for (const n of META.needs) {
+        const testSet = state.needs.has(n) ? state.needs : new Set([n]);
+        needCounts[n] = filterApps({ needs: testSet }).length;
+      }
+
+      const audCounts = {};
+      for (const a of META.audiences) {
+        const testSet = state.audiences.has(a) ? state.audiences : new Set([a]);
+        audCounts[a] = filterApps({ audiences: testSet }).length;
+      }
+
+      const fmtCounts = {};
+      for (const f of META.formats) {
+        const testSet = state.formats.has(f) ? state.formats : new Set([f]);
+        fmtCounts[f] = filterApps({ formats: testSet }).length;
+      }
+
+      // Cascading visibility logic
+      const hasT1 = Boolean(state.platform) || state.needs.size > 0 || state.query.trim().length > 0;
+      const hasT2 = state.needs.size > 0 || state.audiences.size > 0 || state.formats.size > 0;
+
+      el.tier2.classList.toggle("collapsed", !(state.showAllTiers || hasT1));
+      el.tier2.classList.toggle("highlight", Boolean(state.platform) && state.needs.size === 0);
+      el.tier3.classList.toggle("collapsed", !(state.showAllTiers || hasT2));
+      el.tier3.classList.toggle("highlight", state.needs.size > 0);
+      el.btnToggleAllTiers.textContent = state.showAllTiers ? "收合未選維度" : "展開全部維度";
+
+      // Render Tier 1
+      el.tier1Chips.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "facet-btn" + (state.platform === null ? " active" : "");
+      allBtn.innerHTML = `全部平台 <span class="cnt">${filterApps({ platform: null }).length}</span>`;
+      allBtn.onclick = () => { state.platform = null; state.activePreset = null; updateUI(); };
+      el.tier1Chips.appendChild(allBtn);
+
+      for (const p of META.platforms) {
+        const cnt = platCounts[p];
+        const active = state.platform === p;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "facet-btn" + (active ? " active" : "") + (!active && cnt === 0 && state.hideZero ? " hidden-zero" : "");
+        btn.disabled = !active && cnt === 0;
+        btn.innerHTML = `${escapeHtml(p)} <span class="cnt">${cnt}</span>`;
+        btn.onclick = () => {
+          state.platform = active ? null : p;
+          state.activePreset = null;
+          updateUI();
+        };
+        el.tier1Chips.appendChild(btn);
+      }
+
+      // Render Tier 2
+      el.tier2Chips.innerHTML = "";
+      for (const n of META.needs) {
+        const cnt = needCounts[n];
+        const active = state.needs.has(n);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "facet-btn" + (active ? " active-t2" : "") + (!active && cnt === 0 && state.hideZero ? " hidden-zero" : "");
+        btn.disabled = !active && cnt === 0;
+        btn.innerHTML = `${escapeHtml(n)} <span class="cnt">${cnt}</span>`;
+        btn.onclick = () => {
+          if (active) state.needs.delete(n); else state.needs.add(n);
+          state.activePreset = null;
+          updateUI();
+        };
+        el.tier2Chips.appendChild(btn);
+      }
+
+      // Render Tier 3A
+      el.tier3AudChips.innerHTML = "";
+      for (const a of META.audiences) {
+        const cnt = audCounts[a];
+        const active = state.audiences.has(a);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "facet-btn" + (active ? " active-t3" : "") + (!active && cnt === 0 && state.hideZero ? " hidden-zero" : "");
+        btn.disabled = !active && cnt === 0;
+        btn.innerHTML = `${escapeHtml(a)} <span class="cnt">${cnt}</span>`;
+        btn.onclick = () => {
+          if (active) state.audiences.delete(a); else state.audiences.add(a);
+          updateUI();
+        };
+        el.tier3AudChips.appendChild(btn);
+      }
+
+      // Render Tier 3B
+      el.tier3FmtChips.innerHTML = "";
+      for (const f of META.formats) {
+        const cnt = fmtCounts[f];
+        const active = state.formats.has(f);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "facet-btn" + (active ? " active-t3" : "") + (!active && cnt === 0 && state.hideZero ? " hidden-zero" : "");
+        btn.disabled = !active && cnt === 0;
+        btn.innerHTML = `${escapeHtml(f)} <span class="cnt">${cnt}</span>`;
+        btn.onclick = () => {
+          if (active) state.formats.delete(f); else state.formats.add(f);
+          updateUI();
+        };
+        el.tier3FmtChips.appendChild(btn);
+      }
+    }
+
+    function renderBreadcrumbs() {
+      el.breadcrumbs.innerHTML = "";
+      const addCrumb = (label, onRemove) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "crumb";
+        b.textContent = `${label} ✕`;
+        b.onclick = onRemove;
+        el.breadcrumbs.appendChild(b);
+      };
+      if (state.platform) addCrumb(`平台：${state.platform}`, () => { state.platform = null; updateUI(); });
+      for (const n of state.needs) addCrumb(`需求：${n}`, () => { state.needs.delete(n); updateUI(); });
+      for (const a of state.audiences) addCrumb(`對象：${a}`, () => { state.audiences.delete(a); updateUI(); });
+      for (const f of state.formats) addCrumb(`形式：${f}`, () => { state.formats.delete(f); updateUI(); });
+      if (state.query.trim()) addCrumb(`關鍵字：${state.query.trim()}`, () => {
+        state.query = ""; el.searchInput.value = ""; state.activePreset = null; updateUI();
+      });
+      if (state.favOnly) addCrumb("僅看收藏", () => { state.favOnly = false; updateUI(); });
+    }
+
+    function renderCards(results) {
+      el.resultCount.innerHTML = `顯示 <strong>${results.length}</strong> / ${APPS.length} 項精選應用`;
+      el.favCount.textContent = state.favs.size;
+      el.btnFavFilter.classList.toggle("active", state.favOnly);
+
+      document.querySelectorAll(".preset-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
+      });
+
+      if (results.length === 0) {
+        el.cardsGrid.innerHTML = "";
+        el.emptyState.hidden = false;
+        return;
+      }
+      el.emptyState.hidden = true;
+
+      const frag = document.createDocumentFragment();
+      for (const { app, tokens } of results) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const isFav = state.favs.has(app.id);
+        const needTags = app.needs.map(n => `<span class="tag-need">${escapeHtml(n)}</span>`).join("");
+        const fmtTags = app.formats.slice(0, 2).map(f => `<span class="tag-fmt">${escapeHtml(f)}</span>`).join("");
+        const preview = app.steps[0] || (app.prompts[0] ? app.prompts[0].text : "");
+        const hasPrompt = app.prompts.length > 0;
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="card-id-plat">
+              <span class="num-pill">#${String(app.id).padStart(2, "0")}</span>
+              <span class="plat-pill">${escapeHtml(app.platform)}</span>
+            </div>
+            <button type="button" class="fav-btn ${isFav ? "saved" : ""}" aria-label="收藏此應用">${isFav ? "★ 已收藏" : "☆ 收藏"}</button>
+          </div>
+          <h3 class="card-title">${highlightText(app.title, tokens)}</h3>
+          <div class="card-sub">${escapeHtml(app.sub)}</div>
+          <div class="card-tags">${needTags}${fmtTags}</div>
+          <div class="card-preview">${escapeHtml(preview)}</div>
+          <div class="card-footer">
+            <button type="button" class="btn-detail">查看步驟與提示詞</button>
+            ${hasPrompt ? '<button type="button" class="btn-copy-quick">📋 複製提示詞</button>' : ""}
+          </div>
+        `;
+
+        card.querySelector(".fav-btn").onclick = () => {
+          if (state.favs.has(app.id)) state.favs.delete(app.id); else state.favs.add(app.id);
+          localStorage.setItem("puti_gemini_favs_v1", JSON.stringify([...state.favs]));
+          updateUI();
+        };
+        card.querySelector(".btn-detail").onclick = () => openDetail(app);
+        const quickCopy = card.querySelector(".btn-copy-quick");
+        if (quickCopy) {
+          quickCopy.onclick = () => copyText(app.prompts[0].text, "已複製核心提示詞！");
+        }
+        frag.appendChild(card);
+      }
+      el.cardsGrid.innerHTML = "";
+      el.cardsGrid.appendChild(frag);
+    }
+
+    async function copyText(txt, msg) {
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast(msg || "已複製到剪貼簿！");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(msg || "已複製到剪貼簿！");
+      }
+    }
+
+    function openDetail(app) {
+      el.dlgBadges.innerHTML = `
+        <span class="num-pill">#${String(app.id).padStart(2, "0")}</span>
+        <span class="plat-pill">${escapeHtml(app.platform)}</span>
+        ${app.needs.map(n => `<span class="tag-need">${escapeHtml(n)}</span>`).join("")}
+      `;
+      el.dialogTitle.textContent = app.title;
+
+      el.dlgBody.innerHTML = "";
+
+      // Meta
+      const metaDiv = document.createElement("div");
+      metaDiv.style.fontSize = "0.84rem";
+      metaDiv.style.color = "var(--text-muted)";
+      metaDiv.textContent = `適用對象：${app.audiences.join("、")} ｜ 產出形式：${app.formats.join("、")} ｜ 整併原編號：${app.orig_nums.map(n => "#" + String(n).padStart(2, "0")).join("、")}`;
+      el.dlgBody.appendChild(metaDiv);
+
+      // Steps
+      if (app.steps.length) {
+        const sec = document.createElement("div");
+        sec.className = "dlg-section";
+        sec.innerHTML = `<h3>🧭 操作步驟</h3><ol class="dlg-list">${app.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ol>`;
+        el.dlgBody.appendChild(sec);
+      }
+
+      // Prompts with interactive variable slot filler
+      app.prompts.forEach((pr, idx) => {
+        const sec = document.createElement("div");
+        sec.className = "dlg-section prompt-card";
+
+        // Detect [xxx] placeholders (ignore very short numbers like [1] or pure symbols)
+        const rawMatches = [...new Set((pr.text.match(/\[[^\[\]\n]{2,24}\]/g) || []).filter(m => !/^\[\d+\]$/.test(m)))];
+        const values = {};
+        rawMatches.forEach(m => { values[m] = ""; });
+
+        const top = document.createElement("div");
+        top.className = "prompt-top";
+        top.innerHTML = `<h3 style="margin:0;">✨ ${escapeHtml(pr.label)}</h3>`;
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-detail";
+        copyBtn.textContent = "📋 一鍵複製提示詞";
+        top.appendChild(copyBtn);
+        sec.appendChild(top);
+
+        const pre = document.createElement("div");
+        pre.className = "prompt-pre";
+
+        const getFilled = () => {
+          let out = pr.text;
+          for (const key of rawMatches) {
+            if (values[key] && values[key].trim()) {
+              out = out.split(key).join(values[key].trim());
+            }
+          }
+          return out;
+        };
+        pre.textContent = getFilled();
+
+        if (rawMatches.length > 0) {
+          const filler = document.createElement("div");
+          filler.className = "var-filler";
+          filler.innerHTML = `<div class="var-filler-title">⚡ 提示詞變數即時填空（輸入後自動替換下方內容）</div>`;
+          const grid = document.createElement("div");
+          grid.className = "var-inputs";
+          rawMatches.forEach((slot, sIdx) => {
+            const cleanName = slot.slice(1, -1);
+            const inpId = `var_${app.id}_${idx}_${sIdx}`;
+            const field = document.createElement("div");
+            field.className = "var-field";
+            field.innerHTML = `<label for="${inpId}">${escapeHtml(cleanName)}</label>`;
+            const inp = document.createElement("input");
+            inp.id = inpId;
+            inp.type = "text";
+            inp.placeholder = `替換 ${cleanName}...`;
+            inp.oninput = () => {
+              values[slot] = inp.value;
+              pre.textContent = getFilled();
+            };
+            field.appendChild(inp);
+            grid.appendChild(field);
+          });
+          filler.appendChild(grid);
+          sec.appendChild(filler);
+        }
+
+        sec.appendChild(pre);
+        copyBtn.onclick = () => copyText(getFilled(), "已複製填入後的提示詞！");
+        el.dlgBody.appendChild(sec);
+      });
+
+      // Pitfalls
+      if (app.pitfalls.length) {
+        const sec = document.createElement("div");
+        sec.className = "dlg-section pitfall-box";
+        sec.innerHTML = `<h3>⚠️ 易踩坑點提醒</h3><ol class="dlg-list">${app.pitfalls.map(p => `<li>${escapeHtml(p)}</li>`).join("")}</ol>`;
+        el.dlgBody.appendChild(sec);
+      }
+
+      // Sources
+      el.dlgSources.innerHTML = app.urls.length
+        ? `<span>參考教學影片：</span>` + app.urls.map((u, i) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">影片來源 ${i + 1} ↗</a>`).join("")
+        : "";
+
+      el.dialog.showModal();
+    }
+
+    // Fallback light-dismiss for browsers without closedby attribute support
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      el.dialog.addEventListener("click", (event) => {
+        if (event.target !== el.dialog) return;
+        const rect = el.dialog.getBoundingClientRect();
+        const inContent = (
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width
+        );
+        if (!inContent) el.dialog.close();
+      });
+    }
+
+    function updateUI() {
+      el.btnClearSearch.classList.toggle("visible", Boolean(el.searchInput.value.trim()));
+      renderChips();
+      renderBreadcrumbs();
+      const results = filterApps();
+      renderCards(results);
+    }
+
+    function resetAll() {
+      state.platform = null;
+      state.needs.clear();
+      state.audiences.clear();
+      state.formats.clear();
+      state.query = "";
+      state.favOnly = false;
+      state.activePreset = null;
+      el.searchInput.value = "";
+      updateUI();
+    }
+
+    // Events
+    el.searchInput.addEventListener("input", () => {
+      state.query = el.searchInput.value;
+      state.activePreset = null;
+      updateUI();
+    });
+
+    // IME-safe Enter handling per modern-web-guidance
+    el.searchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (event.isComposing || event.keyCode === 229) {
+          return;
+        }
+        state.query = el.searchInput.value;
+        updateUI();
+      } else if (event.key === "Escape" && el.searchInput.value) {
+        el.searchInput.value = "";
+        state.query = "";
+        updateUI();
+      }
+    });
+
+    el.searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      state.query = el.searchInput.value;
+      updateUI();
+    });
+
+    el.btnClearSearch.onclick = () => {
+      el.searchInput.value = "";
+      state.query = "";
+      state.activePreset = null;
+      updateUI();
+      el.searchInput.focus();
+    };
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "/" && document.activeElement !== el.searchInput && !el.dialog.open) {
+        event.preventDefault();
+        el.searchInput.focus();
+      }
+    });
+
+    el.chkHideZero.onchange = () => {
+      state.hideZero = el.chkHideZero.checked;
+      updateUI();
+    };
+
+    el.btnToggleAllTiers.onclick = () => {
+      state.showAllTiers = !state.showAllTiers;
+      updateUI();
+    };
+
+    el.btnResetAll.onclick = resetAll;
+    el.btnEmptyReset.onclick = resetAll;
+
+    el.btnFavFilter.onclick = () => {
+      state.favOnly = !state.favOnly;
+      updateUI();
+    };
+
+    document.querySelectorAll(".preset-pill").forEach(btn => {
+      btn.onclick = () => {
+        const key = btn.dataset.preset;
+        if (state.activePreset === key) {
+          resetAll();
+          return;
+        }
+        const p = PRESETS[key];
+        state.platform = p.platform || null;
+        state.needs = new Set(p.needs || []);
+        state.audiences.clear();
+        state.formats.clear();
+        state.query = p.query || "";
+        el.searchInput.value = state.query;
+        state.activePreset = key;
+        updateUI();
+      };
+    });
+
+    el.btnExportMd.onclick = () => {
+      const results = filterApps();
+      if (results.length === 0) {
+        showToast("目前無符合結果可匯出");
+        return;
+      }
+      const md = results.map(({ app }) => {
+        const lines = [`## 應用 ${String(app.id).padStart(2, "0")}｜${app.title}`, `- 平台：${app.platform} ｜ 需求：${app.needs.join("、")}`];
+        if (app.steps.length) lines.push("- 操作步驟：\n" + app.steps.map((s, i) => `  ${i + 1}. ${s}`).join("\n"));
+        app.prompts.forEach(p => lines.push(`- ${p.label}：\n> ${p.text.replace(/\n/g, "\n> ")}`));
+        if (app.pitfalls.length) lines.push("- 易踩坑點：\n" + app.pitfalls.map((p, i) => `  ${i + 1}. ${p}`).join("\n"));
+        return lines.join("\n");
+      }).join("\n\n---\n\n");
+      const blob = new Blob([`# Gemini 教學應用篩選結果（共 ${results.length} 項）\n\n` + md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Gemini教學應用篩選_${results.length}項.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已匯出 ${results.length} 項 Markdown 筆記！`);
+    };
+
+    updateUI();
+  </script>
+</body>
+</html>
